@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Profile - MITRANS Graduate Office</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Auth Guard Protection -->
+    <script src="auth-guard.js"></script>
+    <script>
+        enforceAuthGuard();
+    </script>
+
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 p-3 sm:p-6 font-sans antialiased min-h-screen flex flex-col justify-between">
+
+<div class="max-w-4xl mx-auto space-y-6 sm:space-y-8 w-full relative">
+    
+    <!-- Fully Responsive User-Friendly Header -->
+    <header class="bg-white p-3 sm:p-6 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between gap-2 sm:gap-4 relative">
+        
+        <!-- Left Area: Hamburger Menu & MITRANS Logo -->
+        <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+            <!-- Menu Toggle Button -->
+            <button onclick="toggleMenu()" class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition focus:outline-none cursor-pointer shrink-0" title="Toggle Navigation Menu">
+                <i id="menu-icon" class="fa-solid fa-bars text-xs sm:text-sm"></i>
+            </button>
+
+            <!-- Logo -->
+            <div class="w-20 sm:w-44 h-8 sm:h-12 flex items-center justify-center shrink-0 overflow-hidden">
+                <img src="logo.png" alt="MITRANS Logo" onerror="this.onerror=null; this.src='https://placehold.co/150x50/0B2545/FFFFFF?text=MITRANS';" class="max-h-8 sm:max-h-12 max-w-full object-contain">
+            </div>
+        </div>
+
+        <!-- Center Area: Fully Visible Title Block -->
+        <div class="pl-2 border-l border-slate-200 flex-1 min-w-0 py-0.5">
+            <h1 class="text-[10px] xs:text-xs sm:text-sm font-extrabold text-slate-900 tracking-tight uppercase leading-tight sm:leading-snug break-words">
+                MITRANS Graduate Office
+            </h1>
+            <p class="text-[8px] xs:text-[10px] sm:text-[11px] font-bold text-indigo-600 tracking-wider uppercase mt-0.5 leading-none">
+                Management Portal
+            </p>
+        </div>
+
+        <!-- Right Area: Profile Icon Button -->
+        <div class="flex items-center shrink-0">
+            <a href="user_profile.html" class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center transition shadow-xs shrink-0" title="User Profile">
+                <i class="fa-regular fa-user text-xs sm:text-sm"></i>
+            </a>
+        </div>
+
+        <!-- Collapsible Navigation Dropdown Menu -->
+        <div id="nav-dropdown" class="absolute top-full left-0 mt-2 w-56 bg-white rounded-2xl shadow-xl border border-slate-200 p-2 hidden z-50 transform origin-top transition-all duration-200">
+            <div class="py-1 border-b border-slate-100 mb-1 px-3">
+                <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Navigation Menu</p>
+            </div>
+            <a href="index.html" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">
+                <i class="fa-solid fa-house w-4 text-indigo-600"></i> Home
+            </a>
+            <a href="index_premeeting.html" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">
+                <i class="fa-solid fa-clipboard-list w-4 text-indigo-600"></i> Pre-Meeting
+            </a>
+            <a href="postmeeting_dashboard.html" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">
+                <i class="fa-solid fa-folder-open w-4 text-violet-600"></i> Post-Meeting
+            </a>
+            <a href="user_profile.html" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-indigo-600 bg-indigo-50 transition">
+                <i class="fa-regular fa-id-card w-4 text-indigo-600"></i> Profile
+            </a>
+            <div class="border-t border-slate-100 mt-1 pt-1">
+                <a href="#" onclick="handleSignOut(event)" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 transition">
+                    <i class="fa-solid fa-right-from-bracket w-4"></i> <span>Sign Out</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Profile Card Section -->
+    <main class="space-y-6">
+        <div class="bg-white rounded-3xl p-6 sm:p-10 shadow-sm border border-slate-200 space-y-6">
+            
+            <!-- Profile Header Info -->
+            <div class="flex flex-col sm:flex-row items-center gap-4 sm:gap-6 pb-6 border-b border-slate-100 text-center sm:text-left">
+                <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-indigo-600 text-white flex items-center justify-center text-2xl sm:text-3xl font-black shadow-md shrink-0">
+                    <i class="fa-solid fa-user-shield"></i>
+                </div>
+                <div class="space-y-1 w-full min-w-0">
+                    <h2 id="profile-name" class="text-base sm:text-2xl font-extrabold text-slate-900 break-words"></h2>
+                    <p class="text-[11px] sm:text-xs font-bold text-indigo-600 uppercase tracking-wide">MITRANS Authorized Staff</p>
+                    <p id="profile-email-header" class="text-xs text-slate-400 break-all"></p>
+                </div>
+            </div>
+
+            <!-- Clean Details Grid (Security Status Removed) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 pt-2">
+                
+                <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100 space-y-1">
+                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Full Name</span>
+                    <p id="display-name" class="text-xs sm:text-sm font-bold text-slate-800 break-words">-</p>
+                </div>
+
+                <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100 space-y-1">
+                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Staff ID</span>
+                    <p id="display-staffid" class="text-xs sm:text-sm font-bold text-slate-800 break-words">-</p>
+                </div>
+
+                <div class="bg-slate-50 p-4 rounded-2xl border border-slate-100 space-y-1 sm:col-span-2">
+                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Staff Email Address</span>
+                    <p id="display-email" class="text-xs sm:text-sm font-bold text-slate-800 break-all">-</p>
+                </div>
+
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="pt-4 flex flex-col sm:flex-row justify-between items-center gap-3 border-t border-slate-100">
+                <a href="index.html" class="w-full sm:w-auto px-6 py-2.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition text-center">
+                    ← Back to Home
+                </a>
+                <button onclick="handleSignOut(event)" class="w-full sm:w-auto px-6 py-2.5 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition text-center cursor-pointer">
+                    <i class="fa-solid fa-right-from-bracket mr-1.5"></i> Sign Out
+                </button>
+            </div>
+
+        </div>
+    </main>
+
+</div>
+
+<!-- Footer -->
+<footer class="max-w-4xl mx-auto w-full text-center py-6 text-xs text-slate-400 border-t border-slate-200/80 mt-8 space-y-1">
+    <p class="font-medium text-slate-500">© 2026 MITRANS Graduate Office (MiGO) - All rights reserved.</p>
+    
+</footer>
+
+<!-- Instant Populate & Modified Sign-Out Script -->
+<script>
+    function clearAuthSessionKeys() {
+        localStorage.removeItem('migo_token');
+        localStorage.removeItem('migo_logged_in_user');
+        localStorage.removeItem('migo_last_activity');
+    }
+
+    // Toggle Menu Dropdown
+    function toggleMenu() {
+        const dropdown = document.getElementById('nav-dropdown');
+        dropdown.classList.toggle('hidden');
+    }
+
+    // Close dropdown when clicking outside
+    window.addEventListener('click', function(e) {
+        const dropdown = document.getElementById('nav-dropdown');
+        const menuBtn = document.querySelector('button[onclick="toggleMenu()"]');
+        if (!dropdown.contains(e.target) && !menuBtn.contains(e.target)) {
+            dropdown.classList.add('hidden');
+        }
+    });
+
+    // Custom Sign Out Handler that clears session keys and redirects to index.html
+    function handleSignOut(event) {
+        if (event) event.preventDefault();
+        clearAuthSessionKeys();
+        window.location.href = 'index.html';
+    }
+
+    // Populate profile details instantly from localStorage
+    (function() {
+        const token = localStorage.getItem('migo_token') || '';
+        if (!token) {
+            clearAuthSessionKeys();
+            window.location.href = 'login_user.html';
+            return;
+        }
+
+        const userStr = localStorage.getItem('migo_logged_in_user');
+        if (userStr) {
+            try {
+                const user = JSON.parse(userStr);
+                document.getElementById('profile-name').textContent = user.name || "Authorized Staff";
+                document.getElementById('profile-email-header').textContent = user.email || "staff@mitrans.edu.my";
+                
+                document.getElementById('display-name').textContent = user.name || "-";
+                document.getElementById('display-staffid').textContent = user.staffId || "-";
+                document.getElementById('display-email').textContent = user.email || "-";
+            } catch (e) {
+                console.error("Failed to parse user session");
+            }
+        }
+    })();
+</script>
+</body>
+</html>

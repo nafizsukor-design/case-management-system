@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-slate-50 text-slate-800">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MITRANS Graduate Office (MiGO) - Post-Meeting Dashboard</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: {
+                            800: '#0B2545',
+                            900: '#07182E',
+                        },
+                        migoBg: '#F0F6FB',
+                        migoAgendaBg: '#EBF3FA',
+                        migoBlue: '#0084FF',
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Auth Guard Script -->
+    <script src="auth-guard.js"></script>
+    <script>
+        enforceAuthGuard();
+    </script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F0F6FB;
+            color: #1E293B;
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #F1F5F9; }
+        ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+
+    </style>
+</head>
+<body class="min-h-full flex flex-col antialiased">
+
+   <!-- Mobile-Friendly Dark Navy Header Banner -->
+    <header class="bg-[#0B2545] text-white shadow-md sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-3.5 sm:px-6 py-2.5 sm:py-3 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 sm:gap-3">
+            
+            <!-- Left Side: Home Button, Logo & Brand Title -->
+            <div class="flex items-center space-x-2 sm:space-x-3 min-w-0 flex-1">
+                <a href="index.html" title="Go to Main Home" class="bg-slate-800/80 hover:bg-slate-700 text-slate-200 hover:text-white text-xs font-semibold px-2.5 sm:px-3 py-1.5 rounded-lg border border-slate-700 transition flex items-center gap-1.5 shrink-0">
+                    <i class="fa-solid fa-house text-[11px]"></i>
+                    <span class="hidden sm:inline">Home</span>
+                </a>
+                
+                <img id="migo-header-logo" 
+                     src="mitranslogo.png" 
+                     alt="MITRANS Logo" 
+                     onerror="this.onerror=null; this.src='https://placehold.co/180x60/0C2B47/FACC15?text=MITRANS';"
+                     class="max-h-[28px] sm:max-h-[40px] w-auto object-contain shrink-0" />
+                     
+                <div class="min-w-0 flex-1">
+                    <h1 class="text-xs sm:text-lg font-bold tracking-tight text-white leading-tight sm:truncate">
+                        MITRANS Graduate Office (MiGO)
+                    </h1>
+                    <p class="text-[9px] sm:text-[11px] text-slate-300 font-medium sm:truncate leading-tight">Post-Meeting Dashboard</p>
+                </div>
+            </div>
+            
+            <!-- Right Side: Date Display Badge -->
+            <div class="flex items-center justify-end gap-2 shrink-0">
+                <div class="flex items-center gap-1.5 text-[10px] sm:text-[11px] text-slate-300 bg-slate-800/80 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full border border-slate-700">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span id="current-date-display">Today</span>
+                </div>
+            </div>
+
+        </div>
+    </header>
+
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
+
+        <!-- KPI Cards Summary Grid -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 flex flex-col justify-between">
+                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">TOTAL MEETINGS</span>
+                <div class="mt-2 flex items-baseline space-x-1.5">
+                    <span id="kpi-total-meetings" class="text-3xl font-extrabold text-slate-800">0</span>
+                    <span class="text-[11px] text-slate-500 font-medium">recorded</span>
+                </div>
+                <div class="mt-2 text-[11px] text-slate-400 flex items-center gap-1">
+                    <i class="fa-regular fa-calendar-check text-blue-500"></i>
+                    <span>Google Sheets synced</span>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 flex flex-col justify-between">
+                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">TOTAL ACTIONS</span>
+                <div class="mt-2 flex items-baseline space-x-1.5">
+                    <span id="kpi-total-actions" class="text-3xl font-extrabold text-blue-600">0</span>
+                    <span class="text-[11px] text-slate-500 font-medium">assigned</span>
+                </div>
+                <div class="mt-2 text-[11px] text-slate-400 flex items-center gap-1">
+                    <i class="fa-solid fa-list-check text-blue-400"></i>
+                    <span>Across all meetings</span>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 flex flex-col justify-between">
+                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">COMPLETION RATE</span>
+                <div>
+                    <div class="mt-2 flex items-baseline space-x-1.5">
+                        <span id="kpi-completion-rate" class="text-3xl font-extrabold text-emerald-500">0%</span>
+                        <span id="kpi-completed-count" class="text-[11px] text-slate-500 font-medium">(0 done)</span>
+                    </div>
+                    <div class="w-full bg-slate-100 rounded-full h-2 mt-2 overflow-hidden">
+                        <div id="kpi-progress-bar" class="bg-emerald-500 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 flex flex-col justify-between">
+                <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">PENDING ACTIONS</span>
+                <div class="mt-2 flex items-baseline space-x-1.5">
+                    <span id="kpi-pending-actions" class="text-3xl font-extrabold text-amber-500">0</span>
+                    <span class="text-[11px] text-slate-500 font-medium">tasks</span>
+                </div>
+                <div class="mt-2 text-[11px] text-slate-400 flex items-center gap-1">
+                    <i class="fa-solid fa-clock text-amber-400"></i>
+                    <span>Requires attention</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Quick Navigation Module Bar -->
+        <section class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <button onclick="window.location.href='postmeeting_meetingRecords.html'" class="bg-white hover:bg-blue-50/50 border border-slate-200/80 hover:border-blue-200 p-4 rounded-2xl shadow-sm text-left transition flex items-center justify-between group cursor-pointer">
+                <div class="space-y-1">
+                    <div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-sm font-bold group-hover:bg-blue-600 group-hover:text-white transition">
+                        <i class="fa-solid fa-folder-open"></i>
+                    </div>
+                    <h3 class="font-bold text-slate-800 text-sm pt-1">Meeting Records</h3>
+                    <p class="text-[11px] text-slate-500">View, search & manage logs</p>
+                </div>
+                <i class="fa-solid fa-chevron-right text-slate-300 group-hover:text-blue-500 transition-transform group-hover:translate-x-1"></i>
+            </button>
+
+            <button onclick="window.location.href='postmeeting_newEntry.html'" class="bg-white hover:bg-blue-50/50 border border-slate-200/80 hover:border-blue-200 p-4 rounded-2xl shadow-sm text-left transition flex items-center justify-between group cursor-pointer">
+                <div class="space-y-1">
+                    <div class="w-9 h-9 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center text-sm font-bold group-hover:bg-purple-600 group-hover:text-white transition">
+                        <i class="fa-solid fa-circle-plus"></i>
+                    </div>
+                    <h3 class="font-bold text-slate-800 text-sm pt-1">New Entry Form</h3>
+                    <p class="text-[11px] text-slate-500">Log meeting & Drive PDF upload</p>
+                </div>
+                <i class="fa-solid fa-chevron-right text-slate-300 group-hover:text-purple-500 transition-transform group-hover:translate-x-1"></i>
+            </button>
+
+            <button onclick="window.location.href='postmeeting_tracker.html'" class="bg-white hover:bg-blue-50/50 border border-slate-200/80 hover:border-blue-200 p-4 rounded-2xl shadow-sm text-left transition flex items-center justify-between group cursor-pointer">
+                <div class="space-y-1">
+                    <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-sm font-bold group-hover:bg-amber-600 group-hover:text-white transition">
+                        <i class="fa-solid fa-list-check"></i>
+                    </div>
+                    <h3 class="font-bold text-slate-800 text-sm pt-1">Master Tracker</h3>
+                    <p class="text-[11px] text-slate-500">Monitor tasks & deadlines</p>
+                </div>
+                <i class="fa-solid fa-chevron-right text-slate-300 group-hover:text-amber-500 transition-transform group-hover:translate-x-1"></i>
+            </button>
+        </section>
+
+        <!-- Recent Records Preview Section -->
+        <section class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-4">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="text-base font-bold text-slate-900">Recent Meeting Logs</h2>
+                    <p class="text-xs text-slate-500">Latest synchronized entries from spreadsheet storage.</p>
+                </div>
+                <button onclick="window.location.href='postmeeting_meetingRecords.html'" class="text-xs font-bold text-blue-600 hover:text-blue-700 cursor-pointer">View All →</button>
+            </div>
+            <div id="recent-records-container" class="space-y-3">
+                <!-- Dynamically loaded preview -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- TOAST -->
+    <div id="toast" class="fixed bottom-4 right-4 bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl flex items-center gap-3 transform translate-y-20 opacity-0 transition-all duration-300 z-50 pointer-events-none">
+        <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400 text-base"></i>
+        <span id="toast-message" class="text-xs font-medium">Notification</span>
+    </div>
+
+    <script>
+       // const APPS_SCRIPT_URL = typeof window.APPS_SCRIPT_URL !== 'undefined'
+         //   ? window.APPS_SCRIPT_URL
+           // : "https://script.google.com/macros/s/AKfycbwcRsAeeco8O7hYGJMDL7Mei-5bz1KA2aOaIhH05DrblvQhNDYnxqTrb7P_dS8iFK7H/exec";
+        //const STORAGE_KEY = 'mitrans_postmeeting_db';
+
+        function getAuthToken() {
+            return localStorage.getItem('migo_token') || '';
+        }
+
+        function clearAuthSessionAndRedirect() {
+            localStorage.removeItem('migo_token');
+            localStorage.removeItem('migo_logged_in_user');
+            localStorage.removeItem('migo_last_activity');
+            window.location.href = 'login_user.html';
+        }
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            document.getElementById('current-date-display').innerText = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+            await syncAndLoadDashboard();
+        });
+
+        async function syncAndLoadDashboard() {
+            let records = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+            const token = getAuthToken();
+            if (!token) {
+                clearAuthSessionAndRedirect();
+                return;
+            }
+
+            try {
+                let res = await fetch(`${APPS_SCRIPT_URL}?action=getPostMeetings&token=${encodeURIComponent(token)}`);
+                let json = await res.json();
+                if (json.status === "error" && String(json.message || "").toLowerCase().includes("unauthorized")) {
+                    clearAuthSessionAndRedirect();
+                    return;
+                }
+                if (json.status === "success" && json.db) {
+                    records = json.db;
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+                }
+            } catch (err) {
+                console.warn("Using cached records.");
+            }
+            updateDashboardKPIs(records);
+            renderRecentPreview(records);
+        }
+
+        function formatCleanDate(str) {
+            if (!str) return 'N/A';
+            const d = new Date(str);
+            if (!isNaN(d.getTime())) {
+                return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+            }
+            return str;
+        }
+
+        function escapeHTML(str) {
+            return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        function extractStudentName(caseReviewText) {
+            if (!caseReviewText) return '';
+            const lines = caseReviewText.split('\n');
+            for (let line of lines) {
+                if (line.toLowerCase().includes('student name:')) {
+                    return line.split(':')[1].trim();
+                }
+            }
+            return '';
+        }
+
+        function updateDashboardKPIs(records) {
+            const totalMeetings = records.length;
+            let totalActions = 0;
+            let completedActions = 0;
+
+            records.forEach(m => {
+                if (Array.isArray(m.actionItems)) {
+                    m.actionItems.forEach(t => {
+                        totalActions++;
+                        if (t.completed) completedActions++;
+                    });
+                }
+            });
+
+            const pending = totalActions - completedActions;
+            const rate = totalActions > 0 ? Math.round((completedActions / totalActions) * 100) : 0;
+
+            document.getElementById('kpi-total-meetings').innerText = totalMeetings;
+            document.getElementById('kpi-total-actions').innerText = totalActions;
+            document.getElementById('kpi-completion-rate').innerText = rate + '%';
+            document.getElementById('kpi-completed-count').innerText = `(${completedActions} done)`;
+            document.getElementById('kpi-progress-bar').style.width = rate + '%';
+            document.getElementById('kpi-pending-actions').innerText = pending;
+        }
+
+        function renderRecentPreview(records) {
+            const container = document.getElementById('recent-records-container');
+            if (!records.length) {
+                container.innerHTML = `<p class="text-xs text-slate-400 py-4 text-center">No meeting records found yet.</p>`;
+                return;
+            }
+            container.innerHTML = records.slice(0, 3).map(m => {
+                const studentName = extractStudentName(m.caseReview);
+                
+                // Title resolution: Combine custom title and student name
+                let displayTitle = "";
+                const customTitle = (m.meetingTitle || m.title || "").trim();
+                
+                if (customTitle !== "" && customTitle.toLowerCase() !== "student case review") {
+                    if (studentName) {
+                        displayTitle = `${escapeHTML(customTitle)} - <span class="text-blue-600">${escapeHTML(studentName)}</span>`;
+                    } else {
+                        displayTitle = escapeHTML(customTitle);
+                    }
+                } else if (studentName) {
+                    displayTitle = `Student Case Review: <span class="text-blue-600">${escapeHTML(studentName)}</span>`;
+                } else {
+                    displayTitle = escapeHTML(customTitle || "Student Case Review");
+                }
+
+                const displayDate = m.date || m.timestamp;
+
+                return `
+                    <div class="bg-slate-50 border border-slate-200/80 p-4 rounded-2xl">
+                        <h4 class="font-extrabold text-slate-800 text-sm">${displayTitle}</h4>
+                        <p class="text-xs text-slate-500 mt-0.5">Date: <span class="font-bold text-slate-700">${formatCleanDate(displayDate)}</span></p>
+                    </div>`;
+            }).join('');
+        }
+    </script>
+</body>
+</html>

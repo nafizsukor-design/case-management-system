@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-slate-50 text-slate-800">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MITRANS Graduate Office (MiGO) - Edit Meeting Record</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        navy: { 800: '#0B2545', 900: '#07182E' },
+                        migoBg: '#F0F6FB',
+                        migoBlue: '#0084FF',
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Auth Guard Script -->
+    <script src="auth-guard.js"></script>
+    <script>enforceAuthGuard();</script>
+
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #F0F6FB; color: #1E293B; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #F1F5F9; }
+        ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 4px; }
+    </style>
+</head>
+<body class="min-h-full flex flex-col antialiased">
+
+    <!-- Header Banner Matched Exactly to Dashboard (max-w-6xl) -->
+    <header class="bg-[#0B2545] text-white shadow-md sticky top-0 z-35">
+        <div class="max-w-6xl mx-auto px-3.5 sm:px-6 py-2.5 sm:py-3 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5 sm:gap-3">
+            
+            <!-- Logo & Brand Title -->
+            <div class="flex items-center space-x-2.5 sm:space-x-3 min-w-0">
+                <img id="migo-header-logo" 
+                     src="mitranslogo.png" 
+                     alt="MITRANS Logo" 
+                     onerror="this.onerror=null; this.src='https://placehold.co/180x60/0C2B47/FACC15?text=MITRANS';"
+                     class="max-h-[32px] sm:max-h-[40px] w-auto object-contain shrink-0" />
+                <div class="min-w-0">
+                    <h1 class="text-sm sm:text-lg font-bold tracking-tight text-white leading-tight truncate">
+                        MITRANS Graduate Office (MiGO)
+                    </h1>
+                    <p class="text-[10px] sm:text-[11px] text-slate-300 font-medium truncate">Edit Post-Meeting Form</p>
+                </div>
+            </div>
+            
+            <!-- Dashboard Navigation Button -->
+            <div class="flex items-center gap-2 shrink-0 ml-auto sm:ml-0">
+                <button onclick="window.location.href='postmeeting_meetingRecords.html'" class="bg-slate-800 hover:bg-slate-700 text-white text-[10px] sm:text-[11px] font-bold px-3 py-1.5 sm:py-1.5 rounded-full border border-slate-700 transition flex items-center gap-1.5 shadow-sm cursor-pointer">
+                    <i class="fa-solid fa-arrow-left text-[10px]"></i>
+                    <span>Back to Records</span>
+                </button>
+            </div>
+
+        </div>
+    </header>
+
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 space-y-5">
+
+        <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200 space-y-6">
+            
+            <div class="border-b border-slate-100 pb-4 flex items-center justify-between">
+                <div>
+                    <h2 class="text-xl font-black text-slate-900 tracking-tight">Edit Post-Meeting Details</h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Modify form fields, actions, or attachments below and save changes.</p>
+                </div>
+                <span id="record-id-badge" class="text-[10px] font-mono bg-slate-100 text-slate-600 px-2.5 py-1 rounded-xl">ID: Loading...</span>
+            </div>
+
+            <form id="edit-meeting-form" onsubmit="updateMeetingRecord(event)" class="space-y-6">
+                
+                <!-- CASE REVIEW DISPLAY (IF IMPORTED FROM PRE-MEETING) -->
+                <div id="case-review-wrapper" class="hidden bg-indigo-50/80 p-5 rounded-2xl border border-indigo-200 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="inline-block bg-white text-indigo-700 font-extrabold text-[11px] px-3 py-1 rounded-full shadow-xs border border-indigo-200 tracking-wider">
+                            STUDENT CASE REVIEW INFO
+                        </span>
+                        <span id="student-name-badge" class="text-xs font-bold text-indigo-900"></span>
+                    </div>
+                    <p id="case-review-text" class="text-xs font-semibold text-slate-800 whitespace-pre-line leading-relaxed"></p>
+                </div>
+
+                <!-- SECTION 1: HEADER & DETAILS -->
+                <div class="bg-blue-50/50 p-5 rounded-2xl border border-blue-100/80 space-y-4">
+                    <span class="inline-block bg-white text-blue-700 font-extrabold text-[11px] px-3 py-1 rounded-full shadow-xs border border-blue-200 tracking-wider">
+1. HEADER & DETAILS
+                    </span>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <div class="sm:col-span-2">
+                            <label for="meetingTitle" class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-700 mb-1.5">Meeting Title <span class="text-rose-500">*</span></label>
+                            <input type="text" id="meetingTitle" required placeholder="e.g., Student Case Review / Postgraduate Board Meeting" class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:border-blue-500">
+                        </div>
+
+                        <div class="sm:col-span-2">
+                            <label for="date" class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-700 mb-1.5">Meeting Date</label>
+                            <input type="date" id="date" class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:border-blue-500">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SECTION 2: AGENDA (MULTIPLE PDF UPLOAD) -->
+                <div class="bg-blue-50/50 p-5 rounded-2xl border border-blue-100/80 space-y-3">
+                    <span class="inline-block bg-white text-blue-700 font-extrabold text-[11px] px-3 py-1 rounded-full shadow-xs border border-blue-200 tracking-wider">
+2. AGENDA
+                    </span>
+                    <div>
+                        <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-700 mb-1.5">Agreed Agenda Documents (.pdf only, multiple allowed)</label>
+                        <div id="agenda-file-container" class="flex flex-wrap gap-2 mb-2"></div>
+                        <input type="file" id="agendaFileInput" accept=".pdf" multiple class="w-full bg-white border border-slate-200 rounded-xl p-2 text-xs font-medium cursor-pointer">
+                    </div>
+                </div>
+
+                <!-- SECTION 3: MINUTES & OUTCOMES (MULTIPLE PDF UPLOAD) -->
+                <div class="bg-blue-50/50 p-5 rounded-2xl border border-blue-100/80 space-y-3">
+                    <span class="inline-block bg-white text-blue-700 font-extrabold text-[11px] px-3 py-1 rounded-full shadow-xs border border-blue-200 tracking-wider">
+3. MINUTES & OUTCOMES
+                    </span>
+                    <div>
+                        <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-700 mb-1.5">Minutes & Outcomes Documents (.pdf only, multiple allowed)</label>
+                        <div id="minutes-file-container" class="flex flex-wrap gap-2 mb-2"></div>
+                        <input type="file" id="minutesFileInput" accept=".pdf" multiple class="w-full bg-white border border-slate-200 rounded-xl p-2 text-xs font-medium cursor-pointer">
+                    </div>
+                </div>
+
+                <!-- SECTION 4: ACTION ITEMS & ASSIGNMENTS -->
+                <div class="bg-blue-50/50 p-5 rounded-2xl border border-blue-100/80 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="inline-block bg-white text-blue-700 font-extrabold text-[11px] px-3 py-1 rounded-full shadow-xs border border-blue-200 tracking-wider">
+4. ACTION ITEMS & ASSIGNMENTS
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-500 font-medium">Assign specific tasks with target completion deadlines.</p>
+
+                    <div id="action-items-container" class="space-y-3">
+                        <!-- Dynamic Action Rows -->
+                    </div>
+
+                    <button type="button" onclick="addActionRow()" class="px-4 py-2 bg-blue-100 hover:bg-blue-200 text-blue-700 text-xs font-bold rounded-xl transition flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-plus text-xs"></i>
+                        <span>Add Another Task</span>
+                    </button>
+                </div>
+
+                <!-- SECTION 5: NEXT STEPS & FOLLOW-UP -->
+                <div class="bg-blue-50/50 p-5 rounded-2xl border border-blue-100/80 space-y-3">
+                    <span class="inline-block bg-white text-blue-700 font-extrabold text-[11px] px-3 py-1 rounded-full shadow-xs border border-blue-200 tracking-wider">
+5. NEXT STEPS & FOLLOW-UP
+                    </span>
+
+                    <div class="space-y-3">
+                        <div>
+                            <label for="unresolvedMatters" class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-700 mb-1.5">Unresolved Matters</label>
+                            <textarea id="unresolvedMatters" rows="2" placeholder="Pending questions or deferred topics..." class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:border-blue-500"></textarea>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label for="nextMeetingDate" class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-700 mb-1.5">Next Meeting Date</label>
+                                <input type="date" id="nextMeetingDate" class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:border-blue-500">
+                            </div>
+                            <div>
+                                <label for="nextMeetingTime" class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-700 mb-1.5">Next Meeting Time</label>
+                                <input type="time" id="nextMeetingTime" class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:border-blue-500">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="remarks" class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-700 mb-1.5">Remarks</label>
+                            <textarea id="remarks" rows="2" placeholder="Additional remarks..." class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:border-blue-500"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SECTION 6: ADDITIONAL FILE ATTACHMENTS (.PDF) -->
+                <div class="bg-blue-50/50 p-5 rounded-2xl border border-blue-100/80 space-y-3">
+                    <span class="inline-block bg-white text-blue-700 font-extrabold text-[11px] px-3 py-1 rounded-full shadow-xs border border-blue-200 tracking-wider">
+6. ADDITIONAL FILE ATTACHMENTS
+                    </span>
+                    <p class="text-xs text-slate-500 font-medium">Upload extra reference documents or slides (<strong>.pdf only</strong>, max 3MB).</p>
+
+                    <div id="existing-files-container" class="flex flex-wrap gap-2 mb-2"></div>
+
+                    <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-700 mt-4 mb-1.5">Upload Additional PDF(s)</label>
+                    <input type="file" id="fileInput" accept=".pdf" multiple class="w-full bg-white border border-slate-200 rounded-xl p-2 text-xs font-medium cursor-pointer">
+                </div>
+
+                <!-- Form Submit Buttons -->
+                <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
+                    <button type="button" onclick="window.location.href='postmeeting_meetingRecords.html'" class="px-6 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-2xl transition cursor-pointer">Cancel</button>
+                    <button type="submit" id="submit-btn" class="px-8 py-3 bg-[#0084FF] hover:bg-blue-600 text-white font-bold text-xs rounded-2xl shadow-md transition flex items-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-floppy-disk"></i>
+                        <span>SAVE CHANGES</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-4 right-4 bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl flex items-center gap-3 transform translate-y-20 opacity-0 transition-all duration-300 z-50 pointer-events-none">
+        <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400 text-base"></i>
+        <span id="toast-message" class="text-xs font-medium">Success</span>
+    </div>
+
+    <!-- Script Logic -->
+    <script>
+        const STORAGE_KEY = 'mitrans_postmeeting_db';
+        const MONTHS = {
+            jan: 0, january: 0, feb: 1, february: 1, mar: 2, march: 2,
+            apr: 3, april: 3, may: 4, jun: 5, june: 5, jul: 6, july: 6,
+            aug: 7, august: 7, sep: 8, sept: 8, september: 8,
+            oct: 9, october: 9, nov: 10, november: 10, dec: 11, december: 11
+        };
+        let meetings = [];
+        let editIndex = -1;
+        let currentFiles = [];
+        let agendaFiles = [];
+        let minutesFiles = [];
+        let newlySelectedAgendaFiles = [];
+        let newlySelectedMinutesFiles = [];
+
+        function getAuthToken() {
+            return localStorage.getItem('migo_token') || '';
+        }
+
+        function clearAuthSessionAndRedirect() {
+            localStorage.removeItem('migo_token');
+            localStorage.removeItem('migo_logged_in_user');
+            localStorage.removeItem('migo_last_activity');
+            window.location.href = 'login_user.html';
+        }
+
+        function getFieldByAliases(obj, aliases) {
+            if (!obj || typeof obj !== 'object') return '';
+            const isEmpty = v => v === undefined || v === null || (typeof v === 'string' && v.trim() === '');
+            for (const alias of aliases) {
+                if (!isEmpty(obj[alias])) return obj[alias];
+            }
+            const targets = new Set(aliases.map(a => a.toLowerCase().replace(/[^a-z0-9]/g, '')));
+            for (const [key, val] of Object.entries(obj)) {
+                if (targets.has(key.toLowerCase().replace(/[^a-z0-9]/g, '')) && !isEmpty(val)) return val;
+            }
+            return '';
+        }
+
+        function formatDateForInput(val) {
+            if (!val && val !== 0) return '';
+            if (val instanceof Date && !isNaN(val.getTime())) {
+                return `${val.getFullYear()}-${String(val.getMonth() + 1).padStart(2, '0')}-${String(val.getDate()).padStart(2, '0')}`;
+            }
+            if (typeof val === 'number' && val > 20000 && val < 100000) {
+                const d = new Date(Math.round((val - 25569) * 86400 * 1000));
+                return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
+            }
+
+            let str = String(val).trim();
+            if (!str) return '';
+            if (/^\d{5}(?:\.\d+)?$/.test(str)) {
+                const serial = Number(str);
+                if (serial > 20000 && serial < 100000) {
+                    const d = new Date(Math.round((serial - 25569) * 86400 * 1000));
+                    return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
+                }
+            }
+
+            const ymd = str.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})(?:[T\s].*)?$/);
+            if (ymd) {
+                return `${ymd[1]}-${String(ymd[2]).padStart(2, '0')}-${String(ymd[3]).padStart(2, '0')}`;
+            }
+
+            const dmy = str.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})(?:[T\s].*)?$/);
+            if (dmy) {
+                let day = Number(dmy[1]);
+                let month = Number(dmy[2]);
+                const year = dmy[3];
+                if (month > 12 && day <= 12) {
+                    [day, month] = [month, day];
+                }
+                return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+            }
+
+            const jsDate = str.match(/^(?:[a-zA-Z]+,?\s+)?([a-zA-Z]+)\s+(\d{1,2}),?\s+(\d{4})(?:\s+\d{1,2}:\d{2}.*)?$/);
+            if (jsDate && MONTHS[jsDate[1].toLowerCase()] !== undefined) {
+                return `${jsDate[3]}-${String(MONTHS[jsDate[1].toLowerCase()] + 1).padStart(2, '0')}-${String(jsDate[2]).padStart(2, '0')}`;
+            }
+
+            const dMonY = str.match(/^(?:[a-zA-Z]+,?\s+)?(\d{1,2})[\s\-]([a-zA-Z]+)[\s\-](\d{4})(?:[T\s].*)?$/);
+            if (dMonY && MONTHS[dMonY[2].toLowerCase()] !== undefined) {
+                return `${dMonY[3]}-${String(MONTHS[dMonY[2].toLowerCase()] + 1).padStart(2, '0')}-${String(dMonY[1]).padStart(2, '0')}`;
+            }
+
+            const cleaned = str.replace(/\s+\d{1,2}:\d{2}(?::\d{2})?.*$/, '').trim();
+            const d = new Date(cleaned);
+            if (!isNaN(d.getTime())) {
+                return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+            }
+            return '';
+        }
+
+        function formatTimeForInput(val) {
+            if (!val) return '';
+            let str = String(val).trim();
+            if (/^\d{2}:\d{2}$/.test(str)) return str;
+            if (/^\d{2}:\d{2}:\d{2}$/.test(str)) return str.substring(0, 5);
+            return str;
+        }
+
+        function extractStudentName(caseReviewText) {
+            if (!caseReviewText) return '';
+            const lines = caseReviewText.split('\n');
+            for (let line of lines) {
+                if (line.toLowerCase().includes('student name:')) {
+                    return line.split(':')[1].trim();
+                }
+            }
+            return '';
+        }
+
+        function getActionDueValue(task) {
+            return getFieldByAliases(task, [
+                'dueDate', 'due_date', 'due', 'deadline',
+                'targetDate', 'target_date', 'targetDue',
+                'actionDueDate', 'Action Due Date', 'actionDue', 'action_due',
+                'dueAt', 'due_at', 'endDate', 'end_date', 'date'
+            ]);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            editIndex = parseInt(urlParams.get('index'));
+            meetings = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+
+            if (isNaN(editIndex) || !meetings[editIndex]) {
+                alert("Invalid or missing meeting record index.");
+                window.location.href = 'postmeeting_meetingRecords.html';
+                return;
+            }
+
+            const m = meetings[editIndex];
+            document.getElementById('record-id-badge').innerText = `ID: ${m.id || 'N/A'}`;
+            
+            if (m.caseReview) {
+                document.getElementById('case-review-wrapper').classList.remove('hidden');
+                document.getElementById('case-review-text').innerText = m.caseReview;
+                const studentName = extractStudentName(m.caseReview);
+                if (studentName) {
+                    document.getElementById('student-name-badge').innerText = `Student: ${studentName}`;
+                }
+            }
+
+            document.getElementById('meetingTitle').value = m.meetingTitle || m.title || (m.caseReview ? "Student Case Review" : '');
+            document.getElementById('date').value = formatDateForInput(m.date || m.timestamp);
+
+            agendaFiles = [];
+            if (m.agendaFile) {
+                let rawAgenda = m.agendaFile;
+                if (typeof rawAgenda === 'string') {
+                    try { rawAgenda = JSON.parse(rawAgenda); } catch(e) {}
+                }
+                if (Array.isArray(rawAgenda)) {
+                    agendaFiles = rawAgenda;
+                } else if (typeof rawAgenda === 'object' && rawAgenda !== null) {
+                    agendaFiles = [rawAgenda];
+                }
+            }
+            renderAgendaFiles();
+
+            minutesFiles = [];
+            if (m.minutesFile) {
+                let rawMinutes = m.minutesFile;
+                if (typeof rawMinutes === 'string') {
+                    try { rawMinutes = JSON.parse(rawMinutes); } catch(e) {}
+                }
+                if (Array.isArray(rawMinutes)) {
+                    minutesFiles = rawMinutes;
+                } else if (typeof rawMinutes === 'object' && rawMinutes !== null) {
+                    minutesFiles = [rawMinutes];
+                }
+            }
+            renderMinutesFiles();
+
+            document.getElementById('unresolvedMatters').value = m.unresolvedMatters || '';
+            document.getElementById('remarks').value = m.remarks || '';
+            
+            document.getElementById('nextMeetingDate').value = formatDateForInput(m.nextMeetingDate);
+            document.getElementById('nextMeetingTime').value = formatTimeForInput(m.nextMeetingTime);
+
+            let actionSource = m.actionItems || m.action_items || m.actions || m.tasks || [];
+            if (typeof actionSource === 'string') {
+                try { actionSource = JSON.parse(actionSource); } catch(e) { actionSource = []; }
+            }
+            if (Array.isArray(actionSource)) {
+                actionSource.forEach(t => {
+                    if (!t || typeof t !== 'object') return;
+                    addActionRow(
+                        t.task || t.text || '',
+                        t.owner || t.assignee || '',
+                        formatDateForInput(getActionDueValue(t)),
+                        Boolean(t.completed)
+                    );
+                });
+            }
+
+            currentFiles = Array.isArray(m.files) ? m.files : [];
+            renderExistingFiles();
+
+            document.getElementById('agendaFileInput').addEventListener('change', (e) => {
+                newlySelectedAgendaFiles = Array.from(e.target.files);
+                renderAgendaFiles();
+            });
+
+            document.getElementById('minutesFileInput').addEventListener('change', (e) => {
+                newlySelectedMinutesFiles = Array.from(e.target.files);
+                renderMinutesFiles();
+            });
+        });
+
+        function renderAgendaFiles() {
+            const container = document.getElementById('agenda-file-container');
+            let html = '';
+
+            agendaFiles.forEach((f, i) => {
+                const name = f.name || 'Agenda Document';
+                const url = f.url || '#';
+                html += `
+                    <div class="inline-flex items-center gap-2 bg-blue-50 text-blue-700 border border-blue-200 px-3 py-1.5 rounded-xl text-xs font-bold">
+                        <i class="fa-solid fa-file-pdf"></i>
+                        <a href="${url}" target="_blank" class="hover:underline">${name}</a>
+                        <button type="button" onclick="removeAgendaFile(${i})" class="text-rose-500 hover:text-rose-700 ml-1 cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                `;
+            });
+
+            newlySelectedAgendaFiles.forEach((f, i) => {
+                html += `
+                    <div class="inline-flex items-center gap-2 bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1.5 rounded-xl text-xs font-bold">
+                        <i class="fa-solid fa-file-arrow-up"></i>
+                        <span>${f.name} (New)</span>
+                        <button type="button" onclick="removeNewAgendaFile(${i})" class="text-rose-500 hover:text-rose-700 ml-1 cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                `;
+            });
+
+            if (html === '') {
+                container.innerHTML = `<span class="text-xs text-slate-400 italic">No agenda files attached.</span>`;
+            } else {
+                container.innerHTML = html;
+            }
+        }
+
+        function removeAgendaFile(index) {
+            agendaFiles.splice(index, 1);
+            renderAgendaFiles();
+        }
+
+        function removeNewAgendaFile(index) {
+            newlySelectedAgendaFiles.splice(index, 1);
+            if (newlySelectedAgendaFiles.length === 0) {
+                document.getElementById('agendaFileInput').value = '';
+            }
+            renderAgendaFiles();
+        }
+
+        function renderMinutesFiles() {
+            const container = document.getElementById('minutes-file-container');
+            let html = '';
+
+            minutesFiles.forEach((f, i) => {
+                const name = f.name || 'Minutes Document';
+                const url = f.url || '#';
+                html += `
+                    <div class="inline-flex items-center gap-2 bg-blue-50 text-blue-700 border border-blue-200 px-3 py-1.5 rounded-xl text-xs font-bold">
+                        <i class="fa-solid fa-file-pdf"></i>
+                        <a href="${url}" target="_blank" class="hover:underline">${name}</a>
+                        <button type="button" onclick="removeMinutesFile(${i})" class="text-rose-500 hover:text-rose-700 ml-1 cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                `;
+            });
+
+            newlySelectedMinutesFiles.forEach((f, i) => {
+                html += `
+                    <div class="inline-flex items-center gap-2 bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1.5 rounded-xl text-xs font-bold">
+                        <i class="fa-solid fa-file-arrow-up"></i>
+                        <span>${f.name} (New)</span>
+                        <button type="button" onclick="removeNewMinutesFile(${i})" class="text-rose-500 hover:text-rose-700 ml-1 cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                `;
+            });
+
+            if (html === '') {
+                container.innerHTML = `<span class="text-xs text-slate-400 italic">No minutes & outcomes files attached.</span>`;
+            } else {
+                container.innerHTML = html;
+            }
+        }
+
+        function removeMinutesFile(index) {
+            minutesFiles.splice(index, 1);
+            renderMinutesFiles();
+        }
+
+        function removeNewMinutesFile(index) {
+            newlySelectedMinutesFiles.splice(index, 1);
+            if (newlySelectedMinutesFiles.length === 0) {
+                document.getElementById('minutesFileInput').value = '';
+            }
+            renderMinutesFiles();
+        }
+
+        function addActionRow(task = '', owner = '', dueDate = '', completed = false) {
+            const container = document.getElementById('action-items-container');
+            const div = document.createElement('div');
+            div.className = "flex flex-col sm:flex-row items-center gap-3 p-3 bg-white rounded-xl border border-slate-200 action-row";
+            div.innerHTML = `
+                <div class="flex items-center gap-2">
+                    <input type="checkbox" ${completed ? 'checked' : ''} class="action-check h-4 w-4 rounded text-blue-600 border-slate-300 cursor-pointer">
+                    <span class="text-[10px] font-bold text-slate-400 uppercase">Done</span>
+                </div>
+                <div class="flex-1 w-full">
+                    <input type="text" placeholder="Task description..." value="${task}" class="action-task w-full px-3 py-2 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:border-blue-500">
+                </div>
+                <div class="w-full sm:w-44">
+                    <input type="text" placeholder="Assigned owner" value="${owner}" class="action-owner w-full px-3 py-2 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:border-blue-500">
+                </div>
+                <div class="w-full sm:w-36">
+                    <input type="date" value="${dueDate}" class="action-due w-full px-3 py-2 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:border-blue-500">
+                </div>
+                <button type="button" onclick="this.parentElement.remove()" class="p-2 text-slate-400 hover:text-rose-600 self-end sm:self-center cursor-pointer"><i class="fa-solid fa-trash-can"></i></button>
+            `;
+            container.appendChild(div);
+        }
+
+        function renderExistingFiles() {
+            const container = document.getElementById('existing-files-container');
+            if (currentFiles.length === 0) {
+                container.innerHTML = `<span class="text-xs text-slate-400 italic">No additional attachments present.</span>`;
+                return;
+            }
+            container.innerHTML = currentFiles.map((f, i) => `
+                <div class="inline-flex items-center gap-2 bg-purple-50 text-purple-700 border border-purple-200 px-3 py-1.5 rounded-xl text-xs font-bold">
+                    <i class="fa-solid fa-file-pdf"></i>
+                    <a href="${f.url || '#'}" target="_blank" class="hover:underline">${f.name || 'Document'}</a>
+                    <button type="button" onclick="removeExistingFile(${i})" class="text-rose-500 hover:text-rose-700 ml-1 cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+            `).join('');
+        }
+
+        function removeExistingFile(index) {
+            currentFiles.splice(index, 1);
+            renderExistingFiles();
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').innerText = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => toast.classList.add('translate-y-20', 'opacity-0'), 3000);
+        }
+
+        async function updateMeetingRecord(e) {
+            e.preventDefault();
+            if (editIndex === -1) return;
+
+            const btn = document.getElementById('submit-btn');
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>UPDATING...</span>`;
+            btn.disabled = true;
+
+            let newAgendaFilesObj = [];
+            for (let file of newlySelectedAgendaFiles) {
+                if (file.size > 3 * 1024 * 1024) {
+                    showToast(`Agenda file "${file.name}" exceeds 3MB limit`);
+                    btn.innerHTML = `<i class="fa-solid fa-floppy-disk"></i><span>SAVE CHANGES</span>`;
+                    btn.disabled = false;
+                    return;
+                }
+                const base64Data = await toBase64(file);
+                newAgendaFilesObj.push({ name: file.name, type: file.type, size: file.size, data: base64Data });
+            }
+            const combinedAgendaFiles = [...agendaFiles, ...newAgendaFilesObj];
+
+            let newMinutesFilesObj = [];
+            for (let file of newlySelectedMinutesFiles) {
+                if (file.size > 3 * 1024 * 1024) {
+                    showToast(`Minutes file "${file.name}" exceeds 3MB limit`);
+                    btn.innerHTML = `<i class="fa-solid fa-floppy-disk"></i><span>SAVE CHANGES</span>`;
+                    btn.disabled = false;
+                    return;
+                }
+                const base64Data = await toBase64(file);
+                newMinutesFilesObj.push({ name: file.name, type: file.type, size: file.size, data: base64Data });
+            }
+            const combinedMinutesFiles = [...minutesFiles, ...newMinutesFilesObj];
+
+            const fileInput = document.getElementById('fileInput');
+            let newFiles = [];
+            if (fileInput && fileInput.files.length > 0) {
+                for (let file of fileInput.files) {
+                    const base64Data = await toBase64(file);
+                    newFiles.push({ name: file.name, type: file.type, size: file.size, data: base64Data });
+                }
+            }
+            const combinedFiles = [...currentFiles, ...newFiles];
+
+            const actionItems = [];
+            document.querySelectorAll('.action-row').forEach(row => {
+                actionItems.push({
+                    id: 'act-' + Math.random().toString(36).substr(2, 9),
+                    task: row.querySelector('.action-task').value,
+                    owner: row.querySelector('.action-owner').value,
+                    dueDate: row.querySelector('.action-due').value,
+                    completed: row.querySelector('.action-check').checked
+                });
+            });
+
+            const m = meetings[editIndex];
+            m.meetingTitle = document.getElementById('meetingTitle').value;
+            m.title = m.meetingTitle;
+            m.date = document.getElementById('date').value;
+            m.agendaFile = combinedAgendaFiles;
+            m.minutesFile = combinedMinutesFiles;
+            m.actionItems = actionItems;
+            m.unresolvedMatters = document.getElementById('unresolvedMatters').value;
+            m.remarks = document.getElementById('remarks').value;
+            m.nextMeetingDate = document.getElementById('nextMeetingDate').value;
+            m.nextMeetingTime = document.getElementById('nextMeetingTime').value;
+            m.files = combinedFiles;
+
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(meetings));
+
+            const token = getAuthToken();
+            if (!token) {
+                clearAuthSessionAndRedirect();
+                return;
+            }
+
+            try {
+                await fetch(APPS_SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: "savePostMeeting", token: token, db: meetings })
+                });
+            } catch (err) {
+                console.warn("Cloud sync warning:", err);
+            }
+
+            showToast("Meeting updated successfully!");
+            setTimeout(() => {
+                window.location.href = 'postmeeting_meetingRecords.html';
+            }, 1000);
+        }
+
+        const toBase64 = file => new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.readAsDataURL(file);
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = error => reject(error);
+        });
+    </script>
+</body>
+</html>

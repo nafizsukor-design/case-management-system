@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Main Portal - MITRANS Graduate Office</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 p-3 sm:p-6 font-sans antialiased min-h-screen flex flex-col justify-between">
+
+<div class="max-w-6xl mx-auto space-y-6 sm:space-y-8 w-full relative">
+    
+    <!-- Fully Responsive User-Friendly Header -->
+    <header class="bg-white p-3 sm:p-6 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between gap-2 sm:gap-4 relative">
+        
+        <!-- Left Area: Hamburger Menu & MITRANS Logo -->
+        <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+            <!-- Menu Toggle Button -->
+            <button onclick="toggleMenu()" class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition focus:outline-none cursor-pointer shrink-0" title="Toggle Navigation Menu">
+                <i id="menu-icon" class="fa-solid fa-bars text-xs sm:text-sm"></i>
+            </button>
+
+            <!-- Logo -->
+            <div class="w-20 sm:w-44 h-8 sm:h-12 flex items-center justify-center shrink-0 overflow-hidden">
+                <img src="logo.png" alt="MITRANS Logo" onerror="this.onerror=null; this.src='https://placehold.co/150x50/0B2545/FFFFFF?text=MITRANS';" class="max-h-8 sm:max-h-12 max-w-full object-contain">
+            </div>
+        </div>
+
+        <!-- Center Area: Fully Visible Title Block -->
+        <div class="pl-2 border-l border-slate-200 flex-1 min-w-0 py-0.5">
+            <h1 class="text-[10px] xs:text-xs sm:text-sm font-extrabold text-slate-900 tracking-tight uppercase leading-tight sm:leading-snug break-words">
+                MITRANS Graduate Office (MiGO)
+            </h1>
+            <p class="text-[8px] xs:text-[10px] sm:text-[11px] font-bold text-indigo-600 tracking-wider uppercase mt-0.5 leading-none">
+                Management Portal
+            </p>
+        </div>
+
+        <!-- Right Area: Profile Icon Button -->
+        <div class="flex items-center shrink-0">
+            <a href="user_profile.html" onclick="checkAuthAndRedirect(event, 'user_profile.html')" class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-600 border border-indigo-100 flex items-center justify-center transition shadow-xs shrink-0" title="User Profile">
+                <i class="fa-regular fa-user text-xs sm:text-sm"></i>
+            </a>
+        </div>
+
+        <!-- Collapsible Navigation Dropdown Menu -->
+        <div id="nav-dropdown" class="absolute top-full left-0 mt-2 w-64 bg-white rounded-2xl shadow-xl border border-slate-200 p-2 hidden z-50 transform origin-top transition-all duration-200">
+            <!-- User Session Greeting Header inside Menu -->
+            <div id="menu-user-info" class="p-3 bg-slate-50 rounded-xl mb-2 border border-slate-100 hidden">
+                <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Signed in as</p>
+                <p id="menu-user-name" class="text-xs font-bold text-slate-800 truncate mt-0.5">Staff Name</p>
+            </div>
+
+            <div class="py-1 border-b border-slate-100 mb-1 px-3">
+                <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Navigation Menu</p>
+            </div>
+            <a href="index.html" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">
+                <i class="fa-solid fa-house w-4 text-indigo-600"></i> Home
+            </a>
+            <a href="index_premeeting.html" onclick="checkAuthAndRedirect(event, 'index_premeeting.html')" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">
+                <i class="fa-solid fa-clipboard-list w-4 text-indigo-600"></i> Pre-Meeting
+            </a>
+            <a href="postmeeting_dashboard.html" onclick="checkAuthAndRedirect(event, 'postmeeting_dashboard.html')" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">
+                <i class="fa-solid fa-folder-open w-4 text-violet-600"></i> Post-Meeting
+            </a>
+            <!-- Conditional Admin Link (Only visible to the single active admin via backend verification) -->
+            <a id="admin-menu-link" href="admin_list.html" onclick="checkAuthAndRedirect(event, 'admin_list.html')" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-50 transition hidden">
+                <i class="fa-solid fa-shield-halved w-4 text-amber-600"></i> Admin Management
+            </a>
+            <a href="user_profile.html" onclick="checkAuthAndRedirect(event, 'user_profile.html')" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">
+                <i class="fa-regular fa-id-card w-4 text-sky-600"></i> Profile
+            </a>
+            <div class="border-t border-slate-100 mt-1 pt-1">
+                <a id="auth-menu-link" href="login_user.html" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 transition">
+                    <i class="fa-solid fa-right-to-bracket w-4"></i> <span id="auth-link-text">Sign In</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Refreshed Vibrant Indigo/Violet Hero Banner Section -->
+    <div class="relative overflow-hidden bg-gradient-to-r from-indigo-900 via-indigo-800 to-violet-900 text-white rounded-3xl p-5 sm:p-10 shadow-xl border border-indigo-700/50">
+        <!-- Accent Glow Effects -->
+        <div class="absolute -top-20 -right-20 w-80 h-80 bg-cyan-400/20 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute -bottom-20 -left-20 w-80 h-80 bg-purple-500/25 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="relative z-10 space-y-2 sm:space-y-3 max-w-3xl">
+            <h2 class="text-xl sm:text-4xl font-extrabold tracking-tight leading-tight drop-shadow-xs">
+                Postgraduate Academic Case Management 
+            </h2>
+            <p class="text-xs sm:text-sm text-indigo-100/90 leading-relaxed max-w-2xl font-normal">
+                Streamlining postgraduate candidature workflows, pre-meeting document verification, and post-committee decision tracking for MITRANS.
+            </p>
+        </div>
+    </div>
+
+    <!-- MITRANS Postgraduate Information Dashboard -->
+    <section class="space-y-6">
+        
+        <!-- Main Module Workspace Selection Cards (Compact side-by-side even on mobile) -->
+        <div class="space-y-4">
+            <div class="text-center space-y-1">
+                <h3 class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight">Select Operational Module</h3>
+                <p class="text-[11px] sm:text-xs text-slate-500">Choose a workflow module below to manage active student cases.</p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 sm:gap-6">
+                
+                <!-- Pre-Meeting Card -->
+                <a href="index_premeeting.html" onclick="checkAuthAndRedirect(event, 'index_premeeting.html')" class="group bg-white p-3 sm:p-8 rounded-2xl sm:rounded-3xl border border-slate-200 shadow-xs hover:shadow-xl hover:border-indigo-500 transition-all duration-300 flex flex-col justify-between space-y-3 sm:space-y-6 cursor-pointer">
+                    <div class="space-y-2 sm:space-y-4">
+                        <div class="flex flex-col sm:flex-row justify-between items-start gap-2">
+                            <div class="w-9 h-9 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-indigo-600 text-white flex items-center justify-center font-bold text-base sm:text-xl shadow-md group-hover:scale-105 transition-transform">
+                                📋
+                            </div>
+                            <span class="text-[8px] sm:text-[10px] font-extrabold text-indigo-600 bg-indigo-50 border border-indigo-100 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full uppercase tracking-wider">
+                                Pre-Committee
+                            </span>
+                        </div>
+
+                        <div class="space-y-1">
+                            <h4 class="text-xs sm:text-lg font-bold text-slate-900 group-hover:text-indigo-600 transition-colors leading-snug">
+                                Pre-Meeting System
+                            </h4>
+                            <p class="text-[10px] sm:text-xs text-slate-500 leading-relaxed hidden sm:block">
+                                Complete student case registration, verify incoming candidate documents, manage follow-up requests, and audit upcoming deadlines prior to meetings.
+                            </p>
+                        </div>
+
+                        <ul class="text-[10px] sm:text-xs text-slate-600 space-y-1 pt-2 border-t border-slate-150">
+                            <li class="flex items-center gap-1.5 truncate">
+                                <span class="text-indigo-600 font-bold">✓</span> <span class="truncate">Case Registration & Uploads</span>
+                            </li>
+                            <li class="flex items-center gap-1.5 truncate">
+                                <span class="text-indigo-600 font-bold">✓</span> <span class="truncate">Follow-up Tracker</span>
+                            </li>
+                            <li class="flex items-center gap-1.5 truncate">
+                                <span class="text-indigo-600 font-bold">✓</span> <span class="truncate">Defense Deadline Calendar</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="pt-2 sm:pt-4 flex items-center justify-between text-[10px] sm:text-xs font-bold text-indigo-600 border-t border-slate-100">
+                        <span class="truncate">Open Pre-Meeting</span>
+                        <span class="group-hover:translate-x-1.5 transition-transform duration-200">→</span>
+                    </div>
+                </a>
+
+                <!-- Post-Meeting Card -->
+                <a href="postmeeting_dashboard.html" onclick="checkAuthAndRedirect(event, 'postmeeting_dashboard.html')" class="group bg-white p-3 sm:p-8 rounded-2xl sm:rounded-3xl border border-slate-200 shadow-xs hover:shadow-xl hover:border-violet-600 transition-all duration-300 flex flex-col justify-between space-y-3 sm:space-y-6 cursor-pointer">
+                    <div class="space-y-2 sm:space-y-4">
+                        <div class="flex flex-col sm:flex-row justify-between items-start gap-2">
+                            <div class="w-9 h-9 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-violet-700 text-white flex items-center justify-center font-bold text-base sm:text-xl shadow-md group-hover:scale-105 transition-transform">
+                                📁
+                            </div>
+                            <span class="text-[8px] sm:text-[10px] font-extrabold text-violet-700 bg-violet-50 border border-violet-100 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full uppercase tracking-wider">
+                                Post-Committee
+                            </span>
+                        </div>
+
+                        <div class="space-y-1">
+                            <h4 class="text-xs sm:text-lg font-bold text-slate-900 group-hover:text-violet-700 transition-colors leading-snug">
+                                Post-Meeting System
+                            </h4>
+                            <p class="text-[10px] sm:text-xs text-slate-500 leading-relaxed hidden sm:block">
+                                Record postgraduate committee outcomes, archive endorsed decision files, manage meeting minutes distribution, and monitor final case resolutions.
+                            </p>
+                        </div>
+
+                        <ul class="text-[10px] sm:text-xs text-slate-600 space-y-1 pt-2 border-t border-slate-150">
+                            <li class="flex items-center gap-1.5 truncate">
+                                <span class="text-violet-600 font-bold">✓</span> <span class="truncate">Minutes & Decision Archiving</span>
+                            </li>
+                            <li class="flex items-center gap-1.5 truncate">
+                                <span class="text-violet-600 font-bold">✓</span> <span class="truncate">Resolution Status</span>
+                            </li>
+                            <li class="flex items-center gap-1.5 truncate">
+                                <span class="text-violet-600 font-bold">✓</span> <span class="truncate">Distribution Reports</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="pt-2 sm:pt-4 flex items-center justify-between text-[10px] sm:text-xs font-bold text-violet-700 border-t border-slate-100">
+                        <span class="truncate">Open Post-Meeting</span>
+                        <span class="group-hover:translate-x-1.5 transition-transform duration-200">→</span>
+                    </div>
+                </a>
+
+            </div>
+        </div>
+
+        <!-- Overview & Key Pillars Grid (Moved to Bottom) -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6 pt-2">
+            
+            <!-- Information Card 1: About MITRANS PG -->
+            <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-xs space-y-3 hover:border-indigo-200 transition">
+                <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold text-lg">
+                    🏛️
+                </div>
+                <h3 class="font-bold text-slate-900 text-sm uppercase tracking-wide">About MITRANS PG</h3>
+                <p class="text-xs text-slate-500 leading-relaxed">
+                    Malaysia Institute of Transport (MITRANS) coordinates specialized postgraduate research degrees focusing on transport, logistics, and supply chain management.
+                </p>
+            </div>
+
+            <!-- Information Card 2: Academic Programs -->
+            <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-xs space-y-3 hover:border-indigo-200 transition">
+                <div class="w-10 h-10 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center font-bold text-lg">
+                    🎓
+                </div>
+                <h3 class="font-bold text-slate-900 text-sm uppercase tracking-wide">Programs Covered</h3>
+                <p class="text-xs text-slate-500 leading-relaxed">
+                    Monitors Master (MSc) and Doctorate (PhD) candidatures, tracking research milestones, defenses, leaves, and academic committee approvals.
+                </p>
+            </div>
+
+            <!-- Information Card 3: Governance & Meetings -->
+            <div class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-xs space-y-3 hover:border-indigo-200 transition">
+                <div class="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center font-bold text-lg">
+                    ⚖️
+                </div>
+                <h3 class="font-bold text-slate-900 text-sm uppercase tracking-wide">Committee Process</h3>
+                <p class="text-xs text-slate-500 leading-relaxed">
+                    Facilitates pre-meeting document auditing and post-meeting endorsement syncs to ensure strict compliance with UiTM academic regulations.
+                </p>
+            </div>
+        </div>
+
+    </section>
+
+</div>
+
+<!-- Toast Notification Banner -->
+<div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl flex items-center gap-3 transform translate-y-20 opacity-0 transition-all duration-300 z-50 pointer-events-none">
+    <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400 text-lg"></i>
+    <span id="toast-message" class="text-sm font-medium">Notification message</span>
+</div>
+
+<!-- Footer -->
+<footer class="max-w-6xl mx-auto w-full text-center py-6 text-xs text-slate-400 border-t border-slate-200/80 mt-8 space-y-1">
+    <p class="font-medium text-slate-500">© 2026 MITRANS Graduate Office (MiGO) - All rights reserved.</p>
+    
+</footer>
+
+<!-- Interactive Script & Session Control -->
+<script>
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwcRsAeeco8O7hYGJMDL7Mei-5bz1KA2aOaIhH05DrblvQhNDYnxqTrb7P_dS8iFK7H/exec";
+
+    // Toggle Navigation Menu Dropdown
+    function toggleMenu() {
+        const dropdown = document.getElementById('nav-dropdown');
+        dropdown.classList.toggle('hidden');
+    }
+
+    // Close dropdown when clicking outside
+    window.addEventListener('click', function(e) {
+        const dropdown = document.getElementById('nav-dropdown');
+        const menuBtn = document.querySelector('button[onclick="toggleMenu()"]');
+        if (!dropdown.contains(e.target) && !menuBtn.contains(e.target)) {
+            dropdown.classList.add('hidden');
+        }
+    });
+
+    // Check Login Status & Verify Admin Status on Load
+    document.addEventListener('DOMContentLoaded', () => {
+        updateAuthUI();
+        initInactivityTimer();
+    });
+
+    function getAuthToken() {
+        return localStorage.getItem('migo_token') || '';
+    }
+
+    function clearAuthSession() {
+        localStorage.removeItem('migo_logged_in_user');
+        localStorage.removeItem('migo_token');
+        localStorage.removeItem('migo_last_activity');
+    }
+
+    function getLoggedInUser() {
+        const userStr = localStorage.getItem('migo_logged_in_user');
+        const token = getAuthToken();
+        if (!userStr || !token) return null;
+        try {
+            return JSON.parse(userStr);
+        } catch (e) {
+            return null;
+        }
+    }
+
+    async function updateAuthUI() {
+        const authLinkText = document.getElementById('auth-link-text');
+        const authMenuLink = document.getElementById('auth-menu-link');
+        const adminMenuLink = document.getElementById('admin-menu-link');
+        const menuUserInfo = document.getElementById('menu-user-info');
+        const menuUserName = document.getElementById('menu-user-name');
+
+        const user = getLoggedInUser();
+        const token = getAuthToken();
+
+        if (user && token) {
+            // User is logged in
+            menuUserName.textContent = user.name || user.email || "Staff User";
+            menuUserInfo.classList.remove('hidden');
+
+            // Verify single active admin via backend endpoint using session token
+            if (adminMenuLink && user.email) {
+                try {
+                    const response = await fetch(`${APPS_SCRIPT_URL}?action=verifyAdmin&email=${encodeURIComponent(user.email)}&token=${encodeURIComponent(token)}`);
+                    const result = await response.json();
+                    if (result.status === 'success' && result.isAdmin === true) {
+                        adminMenuLink.classList.remove('hidden');
+                    } else {
+                        adminMenuLink.classList.add('hidden');
+                    }
+                } catch (err) {
+                    console.error("Admin verification check failed:", err);
+                    adminMenuLink.classList.add('hidden');
+                }
+            }
+
+            authLinkText.textContent = "Sign Out";
+            authMenuLink.href = "javascript:void(0)";
+            authMenuLink.className = "flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 transition";
+            authMenuLink.onclick = handleSignOut;
+        } else {
+            // User is not logged in
+            menuUserInfo.classList.add('hidden');
+
+            // Hide Admin button when logged out
+            if (adminMenuLink) {
+                adminMenuLink.classList.add('hidden');
+            }
+
+            authLinkText.textContent = "Sign In";
+            authMenuLink.href = "login_user.html";
+            authMenuLink.onclick = null;
+        }
+    }
+
+    function checkAuthAndRedirect(event, targetUrl) {
+        // Protected routes check
+        const user = getLoggedInUser();
+        if (!user) {
+            event.preventDefault();
+            showToast("Please sign in first to access this module.", "warning");
+            setTimeout(() => {
+                window.location.href = 'login_user.html';
+            }, 1200);
+        }
+    }
+
+    // Updated sign-out handler to refresh view instead of leaving page
+    function handleSignOut(event) {
+        if (event) event.preventDefault();
+        clearAuthSession();
+        showToast("Signed out successfully.", "success");
+        setTimeout(() => {
+            window.location.reload();
+        }, 1000);
+    }
+
+    // 1 Hour Inactivity Auto-Logout Mechanism
+    const INACTIVITY_LIMIT = 60 * 60 * 1000; // 1 Hour in milliseconds
+    let inactivityTimer;
+
+    function resetInactivityTimer() {
+        if (!getLoggedInUser()) return;
+        clearTimeout(inactivityTimer);
+        inactivityTimer = setTimeout(() => {
+            clearAuthSession();
+            alert("Session expired due to 1 hour of inactivity. Please sign in again.");
+            window.location.href = 'login_user.html';
+        }, INACTIVITY_LIMIT);
+    }
+
+    function initInactivityTimer() {
+        if (!getLoggedInUser()) return;
+        ['mousemove', 'keydown', 'click', 'scroll', 'touchstart'].forEach(event => {
+            window.addEventListener(event, resetInactivityTimer);
+        });
+        resetInactivityTimer();
+    }
+
+    // Toast Helper
+    function showToast(message, type = "success") {
+        const toast = document.getElementById('toast');
+        const msgEl = document.getElementById('toast-message');
+        const iconEl = document.getElementById('toast-icon');
+
+        msgEl.textContent = message;
+
+        if (type === 'warning') {
+            iconEl.className = "fa-solid fa-triangle-exclamation text-amber-400 text-lg";
+        } else {
+            iconEl.className = "fa-solid fa-circle-check text-emerald-400 text-lg";
+        }
+
+        toast.classList.remove('translate-y-20', 'opacity-0');
+        toast.classList.add('translate-y-0', 'opacity-100');
+
+        setTimeout(() => {
+            toast.classList.remove('translate-y-0', 'opacity-100');
+            toast.classList.add('translate-y-20', 'opacity-0');
+        }, 3000);
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-slate-50 text-slate-800">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MITRANS Graduate Office (MiGO) - Log / Edit Meeting</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        navy: { 800: '#0B2545', 900: '#07182E' },
+                        migoBg: '#F0F6FB',
+                        migoAgendaBg: '#EBF3FA',
+                        migoBlue: '#0084FF',
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Auth Guard Script -->
+    <script src="auth-guard.js"></script>
+    <script>enforceAuthGuard();</script>
+
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #F0F6FB; color: #1E293B; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #F1F5F9; }
+        ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 4px; }
+    </style>
+</head>
+<body class="min-h-full flex flex-col antialiased">
+
+    <!-- Header Banner Matched Exactly to Dashboard (max-w-6xl) -->
+    <header class="bg-[#0B2545] text-white shadow-md sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-3.5 sm:px-6 py-2.5 sm:py-3 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5 sm:gap-3">
+            
+            <!-- Logo & Brand Title -->
+            <div class="flex items-center space-x-2.5 sm:space-x-3 min-w-0">
+                <img id="migo-header-logo" 
+                     src="mitranslogo.png" 
+                     alt="MITRANS Logo" 
+                     onerror="this.onerror=null; this.src='https://placehold.co/180x60/0C2B47/FACC15?text=MITRANS';"
+                     class="max-h-[32px] sm:max-h-[40px] w-auto object-contain shrink-0" />
+                <div class="min-w-0">
+                    <h1 class="text-sm sm:text-lg font-bold tracking-tight text-white leading-tight truncate">
+                        MITRANS Graduate Office (MiGO)
+                    </h1>
+                    <p class="text-[10px] sm:text-[11px] text-slate-300 font-medium truncate">Post-Meeting Entry & Edit Form</p>
+                </div>
+            </div>
+            
+            <!-- Dashboard Navigation Button -->
+            <div class="flex items-center gap-2 shrink-0 ml-auto sm:ml-0">
+                <button onclick="window.location.href='postmeeting_meetingRecords.html'" class="bg-slate-800 hover:bg-slate-700 text-white text-[10px] sm:text-[11px] font-bold px-3 py-1.5 sm:py-1.5 rounded-full border border-slate-700 transition flex items-center gap-1.5 shadow-sm cursor-pointer">
+                    <i class="fa-solid fa-arrow-left text-[10px]"></i>
+                    <span>Back to Records</span>
+                </button>
+            </div>
+
+        </div>
+    </header>
+
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 space-y-5">
+
+        <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200 space-y-6">
+            
+            <div class="border-b border-slate-100 pb-4 flex items-center justify-between">
+                <div>
+                    <h2 id="form-main-title" class="text-xl font-black text-slate-900 tracking-tight">Record New Post-Meeting Details</h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Fill out all sections below to securely log details to spreadsheet & drive storage.</p>
+                </div>
+                <button type="button" onclick="resetMeetingForm()" class="text-xs font-bold text-slate-500 hover:text-slate-700 flex items-center gap-1.5 px-3 py-1.5 rounded-xl hover:bg-slate-100 transition cursor-pointer">
+                    <i class="fa-solid fa-rotate-right text-xs"></i>
+                    <span>Reset</span>
+                </button>
+            </div>
+
+            <form id="meeting-form" onsubmit="handleFormSubmit(event)" class="space-y-6">
+                <!-- Hidden index & ID mapping fields -->
+                <input type="hidden" id="form-meeting-index" value="-1">
+                <input type="hidden" id="form-meeting-id" value="">
+
+                <!-- SECTION 1: HEADER & DETAILS -->
+                <div class="bg-blue-50/50 p-5 rounded-2xl border border-blue-100/80 space-y-4">
+                    <span class="inline-block bg-white text-blue-700 font-extrabold text-[11px] px-3 py-1 rounded-full shadow-xs border border-blue-200 tracking-wider">
+1. HEADER & DETAILS
+                    </span>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <div class="sm:col-span-2">
+                            <label for="form-title" class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-700 mb-1.5">Meeting Title <span class="text-rose-500">*</span></label>
+                            <input type="text" id="form-title" required placeholder="e.g., Postgraduate Board Meeting" class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:border-blue-500">
+                        </div>
+
+                        <div>
+                            <label for="form-date" class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-700 mb-1.5">Date <span class="text-rose-500">*</span></label>
+                            <input type="date" id="form-date" required class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:border-blue-500">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SECTION 2: AGENDA (PDF UPLOAD) -->
+                <div class="bg-blue-50/50 p-5 rounded-2xl border border-blue-100/80 space-y-3">
+                    <span class="inline-block bg-white text-blue-700 font-extrabold text-[11px] px-3 py-1 rounded-full shadow-xs border border-blue-200 tracking-wider">
+2. AGENDA
+                    </span>
+                    <div>
+                        <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-700 mb-1.5">Agreed Agenda Document (.pdf only)</label>
+                        <div id="agenda-file-container" class="space-y-2 mb-2"></div>
+                        <input type="file" id="agendaFileInput" accept=".pdf" onchange="handleAgendaUpload(event)" class="w-full bg-white border border-slate-200 rounded-xl p-2 text-xs font-medium cursor-pointer">
+                    </div>
+                </div>
+
+                <!-- SECTION 3: MINUTES & OUTCOMES (PDF UPLOAD) -->
+                <div class="bg-blue-50/50 p-5 rounded-2xl border border-blue-100/80 space-y-3">
+                    <span class="inline-block bg-white text-blue-700 font-extrabold text-[11px] px-3 py-1 rounded-full shadow-xs border border-blue-200 tracking-wider">
+3. MINUTES & OUTCOMES
+                    </span>
+                    <div>
+                        <label class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-700 mb-1.5">Minutes & Outcomes Document (.pdf only)</label>
+                        <div id="minutes-file-container" class="space-y-2 mb-2"></div>
+                        <input type="file" id="minutesFileInput" accept=".pdf" onchange="handleMinutesUpload(event)" class="w-full bg-white border border-slate-200 rounded-xl p-2 text-xs font-medium cursor-pointer">
+                    </div>
+                </div>
+
+                <!-- SECTION 4: ACTION ITEMS & ASSIGNMENTS -->
+                <div class="bg-blue-50/50 p-5 rounded-2xl border border-blue-100/80 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="inline-block bg-white text-blue-700 font-extrabold text-[11px] px-3 py-1 rounded-full shadow-xs border border-blue-200 tracking-wider">
+4. ACTION ITEMS & ASSIGNMENTS
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-500 font-medium">Assign specific tasks with target completion deadlines.</p>
+
+                    <div id="form-action-items-container" class="space-y-3">
+                        <!-- Dynamic Task Rows Added via JS -->
+                    </div>
+
+                    <button type="button" onclick="addFormActionRow()" class="px-4 py-2 bg-blue-100 hover:bg-blue-200 text-blue-700 text-xs font-bold rounded-xl transition flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-plus text-xs"></i>
+                        <span>Add Another Task</span>
+                    </button>
+                </div>
+
+                <!-- SECTION 5: NEXT STEPS & FOLLOW-UP -->
+                <div class="bg-blue-50/50 p-5 rounded-2xl border border-blue-100/80 space-y-3">
+                    <span class="inline-block bg-white text-blue-700 font-extrabold text-[11px] px-3 py-1 rounded-full shadow-xs border border-blue-200 tracking-wider">
+5. NEXT STEPS & FOLLOW-UP
+                    </span>
+
+                    <div class="space-y-3">
+                        <div>
+                            <label for="form-unresolved" class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-700 mb-1.5">Unresolved Matters</label>
+                            <textarea id="form-unresolved" rows="2" placeholder="Pending questions or deferred topics..." class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:border-blue-500"></textarea>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label for="form-next-meeting-date" class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-700 mb-1.5">Next Meeting Date</label>
+                                <input type="date" id="form-next-meeting-date" class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:border-blue-500">
+                            </div>
+                            <div>
+                                <label for="form-next-meeting-time" class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-700 mb-1.5">Next Meeting Time</label>
+                                <input type="time" id="form-next-meeting-time" class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:border-blue-500">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="form-next-meeting-remarks" class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-700 mb-1.5">Remarks</label>
+                            <textarea id="form-next-meeting-remarks" rows="2" placeholder="Additional remarks..." class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:border-blue-500"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SECTION 6: FILE ATTACHMENTS (.PDF) -->
+                <div class="bg-blue-50/50 p-5 rounded-2xl border border-blue-100/80 space-y-3">
+                    <span class="inline-block bg-white text-blue-700 font-extrabold text-[11px] px-3 py-1 rounded-full shadow-xs border border-blue-200 tracking-wider">
+6. ADDITIONAL FILE ATTACHMENTS
+                    </span>
+
+                    <p class="text-xs text-slate-500 font-medium">Upload extra reference documents or meeting slides (<strong>.pdf only</strong>, max 3MB).</p>
+
+                    <div id="form-resources-container" class="space-y-3">
+                        <!-- Dynamic File Upload Rows -->
+                    </div>
+
+                    <button type="button" onclick="addFormResourceRow()" class="px-4 py-2 bg-blue-100 hover:bg-blue-200 text-blue-700 text-xs font-bold rounded-xl transition flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-paperclip text-xs"></i>
+                        <span>Attach Another File</span>
+                    </button>
+                </div>
+
+                <!-- Form Submit Buttons -->
+                <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
+                    <button type="button" onclick="window.location.href='postmeeting_meetingRecords.html'" class="px-6 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-2xl transition cursor-pointer">Cancel</button>
+                    <button type="submit" id="submit-btn" class="px-8 py-3 bg-[#0084FF] hover:bg-blue-600 text-white font-bold text-xs rounded-2xl shadow-md transition flex items-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-floppy-disk"></i>
+                        <span id="form-submit-text">SAVE RECORD</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-4 right-4 bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl flex items-center gap-3 transform translate-y-20 opacity-0 transition-all duration-300 z-50 pointer-events-none">
+        <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400 text-base"></i>
+        <span id="toast-message" class="text-xs font-medium">Notification</span>
+    </div>
+
+    <!-- Scripts -->
+    <script>
+      //  const APPS_SCRIPT_URL = typeof window.APPS_SCRIPT_URL !== 'undefined'
+           // ? window.APPS_SCRIPT_URL
+           // : "https://script.google.com/macros/s/AKfycbwcRsAeeco8O7hYGJMDL7Mei-5bz1KA2aOaIhH05DrblvQhNDYnxqTrb7P_dS8iFK7H/exec";
+        const STORAGE_KEY = 'mitrans_postmeeting_db';
+        let meetings = [];
+        let agendaFile = null;
+        let minutesFile = null;
+
+        function getAuthToken() {
+            return localStorage.getItem('migo_token') || '';
+        }
+
+        function clearAuthSessionAndRedirect() {
+            localStorage.removeItem('migo_token');
+            localStorage.removeItem('migo_logged_in_user');
+            localStorage.removeItem('migo_last_activity');
+            window.location.href = 'login_user.html';
+        }
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            loadInitialData();
+            const urlParams = new URLSearchParams(window.location.search);
+            
+            const editIndex = urlParams.get('index');
+            const editId = urlParams.get('id');
+
+            if (editIndex !== null && !isNaN(editIndex)) {
+                editMeetingByIndex(parseInt(editIndex, 10));
+            } else if (editId) {
+                editMeetingById(editId);
+            } else {
+                resetMeetingForm();
+            }
+        });
+
+        function loadInitialData() {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) { try { meetings = JSON.parse(saved); } catch (e) { meetings = []; } }
+        }
+
+        function saveDataToStorage() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(meetings));
+        }
+
+        function getTodayDateString() {
+            const now = new Date();
+            return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+        }
+
+        function getDateOffsetString(days) {
+            const d = new Date();
+            d.setDate(d.getDate() + days);
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        function formatBytes(bytes) {
+            if (!bytes || bytes == 0) return '0 B';
+            const k = 1024, sizes = ['B', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
+        }
+
+        function showToast(msg, type = "success") {
+            const toast = document.getElementById('toast');
+            const icon = document.getElementById('toast-icon');
+            document.getElementById('toast-message').innerText = msg;
+            icon.className = type === "warning" ? "fa-solid fa-triangle-exclamation text-amber-400 text-base" : "fa-solid fa-circle-check text-emerald-400 text-base";
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => toast.classList.add('translate-y-20', 'opacity-0'), 3000);
+        }
+
+        function escapeHTML(str) {
+            return String(str || '').replace(/[&<>'"]/g, 
+                tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'}[tag] || tag)
+            );
+        }
+
+        function renderAgendaFile() {
+            const container = document.getElementById('agenda-file-container');
+            if (!agendaFile || !agendaFile.name) {
+                container.innerHTML = `<span class="text-xs text-slate-400 italic">No agenda file attached.</span>`;
+                return;
+            }
+            const fileDisplayUrl = agendaFile.url || '#';
+            container.innerHTML = `
+                <div class="inline-flex items-center gap-2 bg-blue-50 text-blue-700 border border-blue-200 px-3 py-1.5 rounded-xl text-xs font-bold">
+                    <i class="fa-solid fa-file-pdf"></i>
+                    <a href="${fileDisplayUrl}" target="_blank" class="hover:underline">${escapeHTML(agendaFile.name)}</a>
+                    <button type="button" onclick="removeAgendaFile()" class="text-rose-500 hover:text-rose-700 ml-1 cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+            `;
+        }
+
+        function removeAgendaFile() {
+            agendaFile = null;
+            document.getElementById('agendaFileInput').value = '';
+            renderAgendaFile();
+        }
+
+        function handleAgendaUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            if (file.size > 3 * 1024 * 1024) { showToast("File size exceeds 3MB limit", "warning"); event.target.value = ''; return; }
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                agendaFile = { name: file.name, type: file.type, size: file.size, data: e.target.result };
+                renderAgendaFile();
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function renderMinutesFile() {
+            const container = document.getElementById('minutes-file-container');
+            if (!minutesFile || !minutesFile.name) {
+                container.innerHTML = `<span class="text-xs text-slate-400 italic">No minutes & outcomes file attached.</span>`;
+                return;
+            }
+            const fileDisplayUrl = minutesFile.url || '#';
+            container.innerHTML = `
+                <div class="inline-flex items-center gap-2 bg-blue-50 text-blue-700 border border-blue-200 px-3 py-1.5 rounded-xl text-xs font-bold">
+                    <i class="fa-solid fa-file-pdf"></i>
+                    <a href="${fileDisplayUrl}" target="_blank" class="hover:underline">${escapeHTML(minutesFile.name)}</a>
+                    <button type="button" onclick="removeMinutesFile()" class="text-rose-500 hover:text-rose-700 ml-1 cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+            `;
+        }
+
+        function removeMinutesFile() {
+            minutesFile = null;
+            document.getElementById('minutesFileInput').value = '';
+            renderMinutesFile();
+        }
+
+        function handleMinutesUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            if (file.size > 3 * 1024 * 1024) { showToast("File size exceeds 3MB limit", "warning"); event.target.value = ''; return; }
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                minutesFile = { name: file.name, type: file.type, size: file.size, data: e.target.result };
+                renderMinutesFile();
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function addFormActionRow(text = '', owner = '', dueDate = '', completed = false, id = '') {
+            const container = document.getElementById('form-action-items-container');
+            const taskId = id || ('act-' + Date.now() + '-' + Math.random().toString(36).substring(2, 7));
+            const rowId = 'act-row-' + Date.now() + '-' + Math.random().toString(36).substring(2, 5);
+            const row = document.createElement('div');
+            row.className = 'flex flex-col sm:flex-row items-center gap-3 p-3 bg-white rounded-xl border border-slate-200 action-row-item';
+            row.id = rowId;
+            row.dataset.id = taskId;
+            row.dataset.completed = completed ? 'true' : 'false';
+            row.innerHTML = `
+                <div class="flex-1 w-full">
+                    <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Task Description</label>
+                    <input type="text" placeholder="Task Description..." value="${escapeHTML(text)}" class="action-text w-full px-3 py-2 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:border-blue-500">
+                </div>
+                <div class="w-full sm:w-44">
+                    <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Assigned Owner</label>
+                    <input type="text" placeholder="Assigned owner" value="${escapeHTML(owner)}" class="action-owner w-full px-3 py-2 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:border-blue-500">
+                </div>
+                <div class="w-full sm:w-36">
+                    <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Due Date</label>
+                    <input type="date" value="${dueDate || getDateOffsetString(3)}" class="action-due w-full px-3 py-2 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:border-blue-500">
+                </div>
+                <button type="button" onclick="document.getElementById('${rowId}').remove()" class="p-2 text-slate-400 hover:text-rose-600 self-end sm:self-center cursor-pointer"><i class="fa-solid fa-trash-can"></i></button>
+            `;
+            container.appendChild(row);
+        }
+
+        function addFormResourceRow(name = '', size = 0, type = '', data = '', url = '') {
+            const container = document.getElementById('form-resources-container');
+            const rowId = 'res-row-' + Date.now() + '-' + Math.random().toString(36).substring(2, 5);
+            const row = document.createElement('div');
+            row.className = 'flex flex-col sm:flex-row items-center gap-3 p-3 bg-white rounded-xl border border-slate-200 resource-row-item';
+            row.id = rowId;
+            row.innerHTML = `
+                <div class="flex-1 w-full">
+                    <input type="file" accept=".pdf" onchange="handleFileUpload(event, '${rowId}')" class="text-xs text-slate-500 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 cursor-pointer w-full">
+                    <input type="hidden" class="resource-data" value="${escapeHTML(data)}">
+                    <input type="hidden" class="resource-url" value="${escapeHTML(url)}">
+                    <input type="hidden" class="resource-name" value="${escapeHTML(name)}">
+                    <input type="hidden" class="resource-type" value="${escapeHTML(type)}">
+                    <input type="hidden" class="resource-size" value="${size}">
+                </div>
+                <div class="resource-file-info text-xs font-semibold text-slate-700 sm:w-48 truncate">
+                    ${name ? `<a href="${url || '#'}" target="_blank" class="text-blue-600 hover:underline">${escapeHTML(name)} (${formatBytes(size)})</a>` : '<span class="text-slate-400 italic">No file selected</span>'}
+                </div>
+                <button type="button" onclick="document.getElementById('${rowId}').remove()" class="p-2 text-slate-400 hover:text-rose-600 self-end sm:self-center cursor-pointer"><i class="fa-solid fa-trash-can"></i></button>
+            `;
+            container.appendChild(row);
+        }
+
+        function handleFileUpload(event, rowId) {
+            const file = event.target.files[0];
+            if (!file) return;
+            if (file.size > 3 * 1024 * 1024) { showToast("File size exceeds 3MB limit", "warning"); event.target.value = ''; return; }
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const row = document.getElementById(rowId);
+                row.querySelector('.resource-data').value = e.target.result;
+                row.querySelector('.resource-url').value = '';
+                row.querySelector('.resource-name').value = file.name;
+                row.querySelector('.resource-type').value = file.type;
+                row.querySelector('.resource-size').value = file.size;
+                row.querySelector('.resource-file-info').innerHTML = `<span class="text-blue-600 font-bold">${escapeHTML(file.name)} (${formatBytes(file.size)})</span>`;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function resetMeetingForm() {
+            document.getElementById('meeting-form').reset();
+            document.getElementById('form-meeting-index').value = '-1';
+            document.getElementById('form-meeting-id').value = '';
+            document.getElementById('form-action-items-container').innerHTML = '';
+            document.getElementById('form-resources-container').innerHTML = '';
+            document.getElementById('form-date').value = getTodayDateString();
+            
+            agendaFile = null;
+            renderAgendaFile();
+
+            minutesFile = null;
+            renderMinutesFile();
+
+            addFormResourceRow();
+            document.getElementById('form-main-title').textContent = "Record New Post-Meeting Details";
+            document.getElementById('form-submit-text').textContent = "SAVE RECORD";
+        }
+
+        function editMeetingByIndex(index) {
+            const meeting = meetings[index];
+            if (!meeting) {
+                showToast("Meeting record not found.", "warning");
+                return;
+            }
+            populateForm(meeting, index);
+        }
+
+        function editMeetingById(meetingId) {
+            const index = meetings.findIndex(m => m.id === meetingId);
+            if (index === -1) return;
+            populateForm(meetings[index], index);
+        }
+
+        function populateForm(meeting, index) {
+            document.getElementById('form-meeting-index').value = index;
+            document.getElementById('form-meeting-id').value = meeting.id || '';
+            document.getElementById('form-title').value = meeting.meetingTitle || meeting.title || '';
+            document.getElementById('form-date').value = meeting.date || '';
+            
+            agendaFile = meeting.agendaFile || null;
+            renderAgendaFile();
+
+            minutesFile = meeting.minutesFile || null;
+            renderMinutesFile();
+
+            document.getElementById('form-unresolved').value = meeting.unresolvedMatters || meeting.unresolved || '';
+            document.getElementById('form-next-meeting-date').value = meeting.nextMeetingDate || '';
+            document.getElementById('form-next-meeting-time').value = meeting.nextMeetingTime || '';
+            document.getElementById('form-next-meeting-remarks').value = meeting.remarks || '';
+
+            const actContainer = document.getElementById('form-action-items-container');
+            actContainer.innerHTML = '';
+            if (Array.isArray(meeting.actionItems) && meeting.actionItems.length > 0) {
+                meeting.actionItems.forEach(t => addFormActionRow(t.task || t.text, t.owner || t.assignee, t.dueDate, t.completed, t.id));
+            }
+
+            const resContainer = document.getElementById('form-resources-container');
+            resContainer.innerHTML = '';
+            const files = Array.isArray(meeting.files) ? meeting.files : (meeting.resources || []);
+            if (files.length > 0) {
+                files.forEach(f => addFormResourceRow(f.name, f.size, f.type, f.data || '', f.url || ''));
+            } else { addFormResourceRow(); }
+
+            document.getElementById('form-main-title').textContent = "Edit Post-Meeting Details";
+            document.getElementById('form-submit-text').textContent = "UPDATE RECORD";
+        }
+
+        function handleFormSubmit(e) {
+            e.preventDefault();
+            const meetingIndex = parseInt(document.getElementById('form-meeting-index').value, 10);
+            const meetingId = document.getElementById('form-meeting-id').value;
+            const meetingTitle = document.getElementById('form-title').value.trim();
+            const date = document.getElementById('form-date').value;
+            const unresolvedMatters = document.getElementById('form-unresolved').value.trim();
+            const nextMeetingDate = document.getElementById('form-next-meeting-date').value;
+            const nextMeetingTime = document.getElementById('form-next-meeting-time').value;
+            const remarks = document.getElementById('form-next-meeting-remarks').value.trim();
+
+            const actionItems = [];
+            document.querySelectorAll('.action-row-item').forEach((row, idx) => {
+                const task = row.querySelector('.action-text').value.trim();
+                const owner = row.querySelector('.action-owner').value.trim();
+                const dueDate = row.querySelector('.action-due').value;
+                const completed = row.dataset.completed === 'true';
+                const id = row.dataset.id || ('act-' + Date.now() + '-' + idx + '-' + Math.random().toString(36).substring(2, 7));
+                if (task) {
+                    actionItems.push({ id, task, owner, dueDate, completed });
+                }
+            });
+
+            const files = [];
+            document.querySelectorAll('.resource-row-item').forEach(row => {
+                const name = row.querySelector('.resource-name').value;
+                const type = row.querySelector('.resource-type').value;
+                const size = row.querySelector('.resource-size').value;
+                const data = row.querySelector('.resource-data').value;
+                const url = row.querySelector('.resource-url').value;
+                if (name || data || url) {
+                    let fileObj = { name, type, size: parseInt(size || 0, 10) };
+                    if (data) fileObj.data = data;
+                    if (url) fileObj.url = url;
+                    files.push(fileObj);
+                }
+            });
+
+            const meetingObj = {
+                id: meetingId || ('migo-meeting-' + Date.now()),
+                timestamp: new Date().toISOString(),
+                meetingTitle, date,
+                agendaFile, minutesFile, actionItems, unresolvedMatters,
+                nextMeetingDate, nextMeetingTime, remarks, files
+            };
+
+            // Update by index if editing, otherwise add to front
+            if (!isNaN(meetingIndex) && meetingIndex >= 0 && meetings[meetingIndex]) {
+                meetings[meetingIndex] = meetingObj;
+            } else {
+                meetings.unshift(meetingObj);
+            }
+
+            // 1. Instant local database save (Zero delay)
+            saveDataToStorage();
+
+            const token = getAuthToken();
+            if (!token) {
+                clearAuthSessionAndRedirect();
+                return;
+            }
+
+            // 2. Asynchronous background sync to Google Apps Script (Non-blocking)
+            const btn = document.getElementById('submit-btn');
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>SAVING...</span>`;
+            btn.disabled = true;
+
+            fetch(APPS_SCRIPT_URL, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: "savePostMeeting", token: token, db: meetings })
+            }).then(() => {
+                showToast("Saved successfully!");
+                setTimeout(() => { window.location.href = 'postmeeting_meetingRecords.html'; }, 800);
+            }).catch(err => {
+                console.warn("Background backend sync notice:", err);
+                showToast("Saved locally (Cloud sync queued)", "warning");
+                setTimeout(() => { window.location.href = 'postmeeting_meetingRecords.html'; }, 1000);
+            });
+        }
+    </script>
+</body>
+</html>

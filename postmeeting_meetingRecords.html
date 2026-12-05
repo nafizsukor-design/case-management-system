@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-slate-50 text-slate-800">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MITRANS Graduate Office (MiGO) - Meeting Records</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: { navy: { 800: '#0B2545', 900: '#07182E' }, migoBg: '#F0F6FB', migoAgendaBg: '#EBF3FA', migoBlue: '#0084FF' }
+                }
+            }
+        }
+    </script>
+    <script src="auth-guard.js"></script>
+    <script>enforceAuthGuard();</script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #F0F6FB; color: #1E293B; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #F1F5F9; }
+        ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 4px; }
+        @media print { .no-print { display: none !important; } body { background-color: #ffffff !important; } .print-card { box-shadow: none !important; border: 1px solid #E2E8F0 !important; } }
+    </style>
+</head>
+<body class="min-h-full flex flex-col antialiased">
+    <header class="bg-[#0B2545] text-white shadow-md sticky top-0 z-30 no-print">
+        <div class="max-w-6xl mx-auto px-3.5 sm:px-6 py-2.5 sm:py-3 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5 sm:gap-3">
+            <div class="flex items-center space-x-2.5 sm:space-x-3 min-w-0">
+                <img id="migo-header-logo" src="mitranslogo.png" alt="MITRANS Logo" onerror="this.onerror=null; this.src='https://placehold.co/180x60/0C2B47/FACC15?text=MITRANS';" class="max-h-[32px] sm:max-h-[40px] w-auto object-contain shrink-0" />
+                <div class="min-w-0">
+                    <h1 class="text-sm sm:text-lg font-bold tracking-tight text-white leading-tight truncate">MITRANS Graduate Office (MiGO)</h1>
+                    <p class="text-[10px] sm:text-[11px] text-slate-300 font-medium truncate">Post-Meeting System - Meeting Records</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0 ml-auto sm:ml-0">
+                <button onclick="window.location.href='postmeeting_dashboard.html'" class="bg-slate-800 hover:bg-slate-700 text-white text-[10px] sm:text-[11px] font-bold px-3 py-1.5 sm:py-1.5 rounded-full border border-slate-700 transition flex items-center gap-1.5 shadow-sm cursor-pointer">
+                    <i class="fa-solid fa-arrow-left text-[10px]"></i><span>Dashboard</span>
+                </button>
+                <div class="hidden xs:flex items-center gap-1.5 text-[10px] sm:text-[11px] text-slate-300 bg-slate-800/80 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full border border-slate-700">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span><span id="current-date-display">Today</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
+        <section class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-slate-200 pb-3 no-print">
+            <div>
+                <h2 class="text-xl font-extrabold text-slate-900 flex items-center gap-2"><i class="fa-solid fa-folder-open text-blue-600"></i><span>Meeting Records Archive</span></h2>
+                <p class="text-xs text-slate-500 font-medium mt-0.5">Filter, review, download attachments, or export minutes to Word.</p>
+            </div>
+            <div class="flex items-center gap-2 w-full sm:w-auto">
+                <button onclick="window.location.href='postmeeting_newEntry.html'" class="w-full sm:w-auto bg-[#0084FF] hover:bg-blue-600 text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow-sm transition flex items-center justify-center gap-1.5 cursor-pointer">
+                    <i class="fa-solid fa-plus text-[10px]"></i><span>Log New Meeting</span>
+                </button>
+            </div>
+        </section>
+
+        <section class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 no-print">
+            <div class="relative w-full sm:w-80">
+                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                <input type="text" id="meeting-search-input" oninput="renderMeetingRecords()" placeholder="Search title, student name, or agenda..." class="w-full pl-9 pr-3 py-2 bg-slate-50 text-slate-800 text-xs rounded-xl border border-slate-200 focus:outline-none focus:border-blue-500 font-medium">
+            </div>
+            <div class="flex flex-col sm:flex-row items-start sm:items-center gap-2 w-full sm:w-auto">
+                <label for="meeting-status-filter" class="text-xs font-bold text-slate-500 whitespace-nowrap">Filter By:</label>
+                <select id="meeting-status-filter" onchange="renderMeetingRecords()" class="bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold rounded-xl px-3 py-2 focus:outline-none focus:border-blue-500 cursor-pointer w-full sm:w-auto">
+                    <option value="all">All Meetings</option>
+                    <option value="urgent">With Near-Due / Overdue Actions ⚠️</option>
+                    <option value="pending">With Pending Actions</option>
+                    <option value="completed">All Actions Completed</option>
+                </select>
+            </div>
+        </section>
+
+        <section id="meeting-cards-container" class="space-y-5"></section>
+    </main>
+
+    <div id="toast" class="fixed bottom-4 right-4 bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl flex items-center gap-3 transform translate-y-20 opacity-0 transition-all duration-300 z-50 pointer-events-none no-print">
+        <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400 text-base"></i>
+        <span id="toast-message" class="text-xs font-medium">Notification message</span>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'mitrans_postmeeting_db';
+        let meetings = [];
+        const generatedPdfUrls = new Set();
+        const MONTHS = { jan: 0, january: 0, feb: 1, february: 1, mar: 2, march: 2, apr: 3, april: 3, may: 4, jun: 5, june: 5, jul: 6, july: 6, aug: 7, august: 7, sep: 8, sept: 8, september: 8, oct: 9, october: 9, nov: 10, november: 10, dec: 11, december: 11 };
+
+        function getAuthToken() {
+            return localStorage.getItem('migo_token') || '';
+        }
+
+        function clearAuthSessionAndRedirect() {
+            localStorage.removeItem('migo_token');
+            localStorage.removeItem('migo_logged_in_user');
+            localStorage.removeItem('migo_last_activity');
+            window.location.href = 'login_user.html';
+        }
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            const dateEl = document.getElementById('current-date-display');
+            if (dateEl) dateEl.innerText = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+            loadInitialData();
+            await syncWithBackend();
+            const filterParam = new URLSearchParams(window.location.search).get('filter');
+            const selectEl = document.getElementById('meeting-status-filter');
+            if (filterParam && selectEl) { selectEl.value = filterParam; renderMeetingRecords(); }
+        });
+
+        function loadInitialData() {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) { try { meetings = JSON.parse(saved); } catch (e) { meetings = []; } }
+            renderMeetingRecords();
+        }
+
+        async function syncWithBackend() {
+            const token = getAuthToken();
+            if (!token) {
+                clearAuthSessionAndRedirect();
+                return;
+            }
+
+            try {
+                const res = await fetch(`${APPS_SCRIPT_URL}?action=getPostMeetings&token=${encodeURIComponent(token)}`);
+                const json = await res.json();
+                if (json.status === "error" && String(json.message || "").toLowerCase().includes("unauthorized")) {
+                    clearAuthSessionAndRedirect();
+                    return;
+                }
+                if (json.status === "success" && json.db) { meetings = json.db; saveDataToStorage(); renderMeetingRecords(); }
+            } catch (err) { console.warn("Spreadsheet fetch failed, using local cache.", err); }
+        }
+
+        function saveDataToStorage() { localStorage.setItem(STORAGE_KEY, JSON.stringify(meetings)); }
+        function escapeHTML(str) { return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+        function isTaskCompleted(val) { return val === true || val === 1 || (typeof val === 'string' && ['true', '1', 'yes', 'completed', 'done'].includes(val.trim().toLowerCase())); }
+        function getActionDueDate(item) { return (!item || typeof item !== 'object') ? '' : (getRecordFieldByAliases(item, ['dueDate', 'due_date', 'due', 'deadline', 'targetDate', 'target_date', 'targetDue', 'actionDueDate', 'Action Due Date', 'actionDue', 'action_due', 'dueAt', 'due_at', 'endDate', 'end_date', 'date']) || ''); }
+
+        function getMeetingDate(record) {
+            for (const field of ['meetingDate', 'date', 'meeting_date']) {
+                const value = getRecordFieldByAliases(record, [field]);
+                if (value && parseLocalDate(value)) return value;
+            }
+            return getRecordFieldByAliases(record, ['timestamp', 'createdAt']) || '';
+        }
+
+        function normalizeActionItems(record) {
+            if (!record || typeof record !== 'object') return [];
+            let raw = getRecordFieldByAliases(record, ['actionItems', 'action_items', 'actions', 'tasks']);
+            if (!raw) return [];
+            if (typeof raw === 'string') { if (!raw.trim()) return []; try { raw = JSON.parse(raw.trim()); } catch (err) { return []; } }
+            return Array.isArray(raw) ? raw.filter(item => item && typeof item === 'object') : [];
+        }
+
+        function getRecordFieldByAliases(record, aliases) {
+            if (!record || typeof record !== 'object') return null;
+            const isEmpty = v => v === undefined || v === null || (typeof v === 'string' && v.trim() === '') || (Array.isArray(v) && v.length === 0);
+            for (const alias of aliases) if (!isEmpty(record[alias])) return record[alias];
+            const targets = new Set(aliases.map(a => a.toLowerCase().replace(/[^a-z0-9]/g, '')));
+            for (const [key, val] of Object.entries(record)) if (targets.has(key.toLowerCase().replace(/[^a-z0-9]/g, '')) && !isEmpty(val)) return val;
+            return null;
+        }
+
+        function normalizeDocumentEntries(value, fallbackLabel) {
+            if (!value && value !== 0) return [];
+            function parseSerializedFile(item) {
+                if (typeof item !== 'string') return null;
+                const text = item.trim();
+                if (!text.startsWith('{') || !text.endsWith('}')) return null;
+                try { const parsed = JSON.parse(text); if (parsed && typeof parsed === 'object') return parsed; } catch (err) {}
+                const fields = {};
+                const matches = Array.from(text.matchAll(/(?:^|[,{]\s*)(name|filename|fileName|url|fileUrl|webViewLink|data|link|href|type|size)\s*[=:]\s*/gi));
+                matches.forEach((m, i) => { fields[m[1].toLowerCase()] = text.slice(m.index + m[0].length, i + 1 < matches.length ? matches[i + 1].index : text.length - 1).trim().replace(/^["']|["']$/g, ''); });
+                return Object.keys(fields).length ? fields : null;
+            }
+            const isFileRef = text => typeof text === 'string' && text.trim() && !text.trim().includes('\n') && (text.trim().startsWith('data:') || text.trim().startsWith('blob:') || /^https?:\/\//i.test(text.trim()) || text.trim().startsWith('file:') || text.trim().startsWith('JVBER') || /^[^\\/\s]+(?:[\\/][^\\/\s]+)*\.[a-z0-9]{1,8}$/i.test(text.trim()) || /\.(pdf|doc|docx|xls|xlsx|ppt|pptx|png|jpg|jpeg|gif|txt|csv)$/i.test(text.trim()));
+
+            let rawList = value;
+            if (typeof value === 'string' && value.trim().startsWith('[') && value.trim().endsWith(']')) {
+                try { const parsedArr = JSON.parse(value.trim()); if (Array.isArray(parsedArr)) rawList = parsedArr; } catch (err) {}
+            }
+            return (Array.isArray(rawList) ? rawList : [rawList]).map(item => {
+                if (!item && item !== 0) return null;
+                if (typeof item === 'string') {
+                    const text = item.trim();
+                    if (!text) return null;
+                    const sf = parseSerializedFile(text);
+                    if (sf) {
+                        const name = sf.name || sf.filename || sf.fileName || '';
+                        const url = sf.url || sf.fileurl || sf.webviewlink || sf.data || sf.link || sf.href || '';
+                        if (name || url) return { name: name || `${fallbackLabel}.pdf`, url, size: sf.size || '', text: '', label: fallbackLabel };
+                    }
+                    const ref = isFileRef(text);
+                    return { name: ref ? ((text.startsWith('data:') || text.startsWith('JVBER')) ? `${fallbackLabel}.pdf` : (text.split('/').pop().split('\\').pop() || `${fallbackLabel}.pdf`)) : '', url: ref ? text : '', text: ref ? '' : text, label: fallbackLabel };
+                }
+                if (typeof item === 'object') {
+                    const name = item.name || item.filename || item.fileName || item.Name || '';
+                    const url = item.url || item.fileUrl || item.webViewLink || item.data || item.link || item.href || item.base64 || '';
+                    const textVal = !url ? (item.text || item.value || item.description || item.content || item.item || '') : '';
+                    if (!name && !url && !textVal) return null;
+                    return { name: name || (url ? `${fallbackLabel}.pdf` : ''), url, text: textVal, label: item.label || fallbackLabel };
+                }
+                return null;
+            }).filter(Boolean);
+        }
+
+        function createPdfObjectUrl(data) {
+            try {
+                let base64 = data, mimeType = 'application/pdf';
+                if (data.startsWith('data:')) {
+                    const idx = data.indexOf(',');
+                    if (idx < 0) return '';
+                    const meta = data.slice(0, idx);
+                    if (!meta.toLowerCase().startsWith('data:application/pdf')) return '';
+                    mimeType = meta.slice(5).split(';')[0] || mimeType;
+                    if (!meta.toLowerCase().includes(';base64')) {
+                        const dec = decodeURIComponent(data.slice(idx + 1));
+                        const bytes = new Uint8Array(dec.length);
+                        for (let i = 0; i < dec.length; i++) bytes[i] = dec.charCodeAt(i);
+                        return trackPdfObjectUrl(URL.createObjectURL(new Blob([bytes], { type: mimeType })));
+                    }
+                    base64 = data.slice(idx + 1);
+                } else if (!data.startsWith('JVBER')) return '';
+                const bin = atob(base64), bytes = new Uint8Array(bin.length);
+                for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+                return trackPdfObjectUrl(URL.createObjectURL(new Blob([bytes], { type: mimeType })));
+            } catch (err) { console.warn('Unable to prepare PDF for preview.', err); return ''; }
+        }
+
+        function trackPdfObjectUrl(url) {
+            generatedPdfUrls.add(url);
+            setTimeout(() => { URL.revokeObjectURL(url); generatedPdfUrls.delete(url); }, 10 * 60 * 1000);
+            return url;
+        }
+
+        function getGoogleDriveViewerUrl(url) {
+            try {
+                const u = new URL(url);
+                if (!/(^|\.)drive\.google\.com$/i.test(u.hostname) && !/(^|\.)googleusercontent\.com$/i.test(u.hostname)) return '';
+                const id = (u.pathname.match(/\/file\/d\/([a-zA-Z0-9_-]+)/) || [])[1] || u.searchParams.get('id');
+                return id ? `https://drive.google.com/open?id=${encodeURIComponent(id)}` : '';
+            } catch (err) { return ''; }
+        }
+
+        function buildInteractiveFileMarkup(doc, fallbackClass = 'bg-purple-50 text-purple-700 border-purple-200') {
+            if (doc.text && !doc.url) return `<div class="w-full bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5"><p class="text-xs font-medium text-slate-700 whitespace-pre-line leading-relaxed">${escapeHTML(doc.text)}</p></div>`;
+            const safeName = escapeHTML(doc.name || 'Document');
+            let openUrl = '';
+            if (typeof doc.url === 'string') {
+                const url = doc.url.trim();
+                if (/^data:application\/pdf/i.test(url) || url.startsWith('JVBER')) openUrl = createPdfObjectUrl(url);
+                else if (/^https?:\/\//i.test(url) || /^blob:/i.test(url)) openUrl = getGoogleDriveViewerUrl(url) || url;
+            }
+            if (!openUrl) return `<div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold ${fallbackClass}"><i class="fa-solid fa-file-lines"></i><span>${safeName}</span></div>`;
+            return `<a href="${escapeHTML(openUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold ${fallbackClass} hover:opacity-90 transition" title="Open ${safeName}"><i class="fa-solid fa-file-lines"></i><span>${safeName}</span><i class="fa-solid fa-arrow-up-right-from-square text-[10px] ml-0.5"></i></a>`;
+        }
+
+        function parseLocalDate(str) {
+            if (!str && str !== 0) return null;
+            if (str instanceof Date && !isNaN(str.getTime())) return new Date(str.getFullYear(), str.getMonth(), str.getDate());
+            if (typeof str === 'number' && str > 20000 && str < 100000) { const d = new Date(Math.round((str - 25569) * 86400 * 1000)); return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()); }
+            const s = String(str).trim();
+            if (!s) return null;
+            if (/^\d{5}(?:\.\d+)?$/.test(s)) { const serial = Number(s); if (serial > 20000 && serial < 100000) { const d = new Date(Math.round((serial - 25569) * 86400 * 1000)); return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()); } }
+            const ymd = s.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})(?:[T\s]\d{1,2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+\-]\d{2}:?\d{2})?)?$/i);
+            if (ymd) return new Date(Number(ymd[1]), Number(ymd[2]) - 1, Number(ymd[3]));
+            const utcMid = s.match(/^(\d{4})-(\d{2})-(\d{2})T00:00:00(?:\.000)?Z$/i);
+            if (utcMid) return new Date(Number(utcMid[1]), Number(utcMid[2]) - 1, Number(utcMid[3]));
+            const dmy = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})(?:[T\s].*)?$/);
+            if (dmy) { let f = Number(dmy[1]), sec = Number(dmy[2]); if (sec > 12 && f <= 12) [f, sec] = [sec, f]; return new Date(Number(dmy[3]), sec - 1, f); }
+            const jsDate = s.match(/^(?:[a-zA-Z]+,?\s+)?([a-zA-Z]+)\s+(\d{1,2}),?\s+(\d{4})(?:\s+\d{1,2}:\d{2}.*)?$/);
+            if (jsDate && MONTHS[jsDate[1].toLowerCase()] !== undefined) return new Date(Number(jsDate[3]), MONTHS[jsDate[1].toLowerCase()], Number(jsDate[2]));
+            const dMonY = s.match(/^(?:[a-zA-Z]+,?\s+)?(\d{1,2})[\s\-]([a-zA-Z]+)[\s\-](\d{4})(?:[T\s].*)?$/);
+            if (dMonY && MONTHS[dMonY[2].toLowerCase()] !== undefined) return new Date(Number(dMonY[3]), MONTHS[dMonY[2].toLowerCase()], Number(dMonY[1]));
+            const parsed = new Date(s.replace(/\s+\d{1,2}:\d{2}(?::\d{2})?.*$/, '').trim());
+            return !isNaN(parsed.getTime()) ? new Date(parsed.getFullYear(), parsed.getMonth(), parsed.getDate()) : null;
+        }
+
+        function formatCleanDate(str) {
+            if (!str && str !== 0) return 'N/A';
+            const d = parseLocalDate(str);
+            return d ? d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : str;
+        }
+
+        function formatFullDateWithDay(value) {
+            if (!value && value !== 0) return 'N/A';
+            const d = parseLocalDate(value);
+            if (d) return d.toLocaleDateString('en-GB', { weekday: 'long', day: '2-digit', month: 'short', year: 'numeric' });
+            return String(value).replace(/\s+\d{1,2}:\d{2}(?::\d{2})?.*$/, '').trim() || 'N/A';
+        }
+
+        function formatDatabaseDate(value) {
+            const d = parseLocalDate(value);
+            if (!d) return !value ? 'N/A' : String(value).trim().split(/[T\s]/, 1)[0];
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        function formatShortDate(value) {
+            const d = parseLocalDate(value);
+            if (!d) return !value ? 'N/A' : String(value).trim().split(/[T\s]/, 1)[0];
+            return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
+        }
+
+        function formatTwelveHourTime(hours24, minutes) {
+            const h = ((Number(hours24) % 24) + 24) % 24;
+            return `${String(h % 12 === 0 ? 12 : h % 12).padStart(2, '0')}:${String(Number(minutes)).padStart(2, '0')} ${h >= 12 ? 'PM' : 'AM'}`;
+        }
+
+        function formatCleanTime(str) {
+            if (!str || !String(str).trim()) return '';
+            const s = String(str).trim();
+            const t24 = s.match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/);
+            if (t24) return formatTwelveHourTime(t24[1], t24[2]);
+            const t12 = s.match(/^(\d{1,2}):(\d{2})(?::\d{2})?\s*(AM|PM)$/i);
+            if (t12) { let h = Number(t12[1]); if (t12[3].toUpperCase() === 'PM' && h < 12) h += 12; if (t12[3].toUpperCase() === 'AM' && h === 12) h = 0; return formatTwelveHourTime(h, t12[2]); }
+            if (/^1899-12-(?:30|31)T/.test(s)) {
+                const d = new Date(s);
+                if (!isNaN(d.getTime())) { const loc = d.getUTCHours() * 60 + d.getUTCMinutes() - new Date().getTimezoneOffset(); return formatTwelveHourTime(Math.floor((((loc % 1440) + 1440) % 1440) / 60), (((loc % 1440) + 1440) % 1440) % 60); }
+            }
+            if (s.includes('T')) { const d = new Date(s); if (!isNaN(d.getTime())) return d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true }); }
+            return s;
+        }
+
+        function extractStudentName(caseReviewText) {
+            if (!caseReviewText) return '';
+            for (const line of caseReviewText.split('\n')) if (line.toLowerCase().includes('student name:')) return line.split(':')[1].trim();
+            return '';
+        }
+
+        function showToast(msg, type = "success") {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-icon').className = type === "warning" ? "fa-solid fa-triangle-exclamation text-amber-400 text-base" : "fa-solid fa-circle-check text-emerald-400 text-base";
+            document.getElementById('toast-message').innerText = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => toast.classList.add('translate-y-20', 'opacity-0'), 3000);
+        }
+
+        function getTaskUrgency(dueDateStr, isCompleted) {
+            if (isTaskCompleted(isCompleted)) return { isUrgent: false, status: 'completed', label: 'Completed ✓' };
+            if (!dueDateStr) return { isUrgent: false, status: 'none', label: 'No due date' };
+            const now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate()), due = parseLocalDate(dueDateStr);
+            if (!due) return { isUrgent: false, status: 'none', label: '' };
+            const diff = Math.round((due - today) / 86400000);
+            if (diff < 0) return { isUrgent: true, status: 'overdue', label: Math.abs(diff) === 1 ? 'OVERDUE (1d) ⚠️' : `OVERDUE (${Math.abs(diff)}d) ⚠️` };
+            if (diff === 0) return { isUrgent: true, status: 'today', label: 'DUE TODAY ⚠️' };
+            if (diff <= 3) return { isUrgent: true, status: 'soon', label: `DUE IN ${diff}d ⚠️` };
+            return { isUrgent: false, status: 'upcoming', label: `Due in ${diff}d` };
+        }
+
+        async function syncDb(successMsg, warnMsg) {
+            saveDataToStorage();
+            renderMeetingRecords();
+
+            const token = getAuthToken();
+            if (!token) {
+                clearAuthSessionAndRedirect();
+                return;
+            }
+
+            try {
+                await fetch(APPS_SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: "savePostMeeting", token: token, db: meetings })
+                });
+                if (successMsg) showToast(successMsg);
+            } catch (err) {
+                console.warn(warnMsg || "Failed to sync with backend.", err);
+                if (warnMsg) showToast(warnMsg, 'warning');
+            }
+        }
+
+        async function toggleActionStatus(meetingId, taskId) {
+            const meeting = meetings.find(m => String(m.id) === String(meetingId));
+            if (!meeting) return;
+            if (!Array.isArray(meeting.actionItems)) meeting.actionItems = normalizeActionItems(meeting);
+            const task = meeting.actionItems.find(t => String(t.id) === String(taskId));
+            if (!task) return;
+            task.completed = !isTaskCompleted(task.completed);
+            await syncDb("Task status updated & synced!", "Failed to sync status update.");
+        }
+
+        async function deleteMeeting(meetingId) {
+            const meeting = meetings.find(m => String(m.id) === String(meetingId));
+            if (!meeting) return;
+            const studentName = extractStudentName(meeting.caseReview);
+            const targetName = studentName ? `Case Review for ${studentName}` : (meeting.meetingTitle || 'this meeting record');
+            if (!window.confirm(`Delete "${targetName}"? This action cannot be undone.`)) return;
+            meetings = meetings.filter(m => String(m.id) !== String(meetingId));
+            await syncDb('Meeting deleted successfully!', 'Meeting deleted locally.');
+        }
+
+        function exportToWord(meetingId) {
+            const meeting = meetings.find(m => String(m.id) === String(meetingId));
+            if (!meeting) return;
+            const studentName = extractStudentName(meeting.caseReview);
+            const titleText = studentName ? `Case_Review_${studentName.replace(/[^a-z0-9]/gi, '_').toLowerCase()}` : 'Case_Review_Meeting';
+            const nextDateRaw = getRecordFieldByAliases(meeting, ['nextMeetingDate', 'followUpDate', 'followupDate', 'nextDate']);
+            const nextTimeRaw = getRecordFieldByAliases(meeting, ['nextMeetingTime', 'followUpTime', 'followupTime', 'nextTime']);
+            const unresolvedRaw = getRecordFieldByAliases(meeting, ['unresolvedMatters', 'unresolved', 'pendingMatters', 'followUpMatters']);
+            const remarksRaw = getRecordFieldByAliases(meeting, ['remarks', 'followUpRemarks', 'comments', 'notes']);
+
+            const followUpDetails = [
+                unresolvedRaw ? `<p><strong>Unresolved Matters:</strong><br>${escapeHTML(unresolvedRaw).replace(/\n/g, '<br>')}</p>` : '',
+                (nextDateRaw || nextTimeRaw) ? `<p><strong>Next Meeting:</strong> ${nextDateRaw ? formatCleanDate(nextDateRaw) : 'Date not set'}${nextTimeRaw ? ` at ${escapeHTML(formatCleanTime(nextTimeRaw))}` : ''}</p>` : '',
+                remarksRaw ? `<p><strong>Remarks:</strong><br>${escapeHTML(remarksRaw).replace(/\n/g, '<br>')}</p>` : ''
+            ].filter(Boolean).join('') || '<p>No next steps or follow-up details recorded.</p>';
+
+            const exportTasks = normalizeActionItems(meeting);
+            const actionRows = exportTasks.length > 0
+                ? exportTasks.map((item, idx) => `<tr><td style="border: 1px solid #cbd5e1; padding: 8px; text-align: center;">${idx + 1}</td><td style="border: 1px solid #cbd5e1; padding: 8px;">${escapeHTML(item.task || item.text)}</td><td style="border: 1px solid #cbd5e1; padding: 8px;">${escapeHTML(item.owner || item.assignee || 'N/A')}</td><td style="border: 1px solid #cbd5e1; padding: 8px; text-align: center;">${escapeHTML(formatFullDateWithDay(getActionDueDate(item)))}</td><td style="border: 1px solid #cbd5e1; padding: 8px; text-align: center;">${isTaskCompleted(item.completed) ? 'Completed' : 'Pending'}</td></tr>`).join('')
+                : `<tr><td colspan="5" style="border: 1px solid #cbd5e1; padding: 8px; text-align: center;">No action items recorded</td></tr>`;
+
+            const docHTML = `<html xmlns:o='urn:schemas-microsoft-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><meta charset='utf-8'><title>${escapeHTML(titleText)} Minutes</title><style>body { font-family: 'Calibri', Arial, sans-serif; font-size: 11pt; color: #1e293b; line-height: 1.5; margin: 20px; } h1 { font-size: 18pt; color: #0b2545; text-align: center; font-weight: bold; } .subtitle { text-align: center; font-size: 11pt; color: #64748b; margin-bottom: 25px; font-weight: bold; } table { width: 100%; border-collapse: collapse; margin-top: 10px; margin-bottom: 15px; } th { background-color: #0b2545; color: #ffffff; padding: 8px; text-align: left; font-size: 10pt; } td { border: 1px solid #cbd5e1; padding: 8px; font-size: 10pt; } .meta-label { font-weight: bold; background-color: #f1f5f9; width: 25%; } h2 { font-size: 12pt; color: #0084ff; border-bottom: 2px solid #0084ff; padding-bottom: 3px; margin-top: 20px; text-transform: uppercase; } .content-box { background-color: #f8fafc; border-left: 4px solid #0084ff; padding: 10px; margin-top: 6px; }</style></head><body><h1>MITRANS GRADUATE OFFICE (MiGO)</h1><div class="subtitle">CASE REVIEW DOCUMENTATION ${studentName ? '- ' + escapeHTML(studentName) : ''}</div><table><tr><td class="meta-label">Date:</td><td>${escapeHTML(formatDatabaseDate(getMeetingDate(meeting)))}</td></tr>${studentName ? `<tr><td class="meta-label">Student Name:</td><td><strong>${escapeHTML(studentName)}</strong></td></tr>` : ''}</table><h2>1. Case Review Details</h2><div class="content-box">${escapeHTML(meeting.caseReview || 'None').replace(/\n/g, '<br>')}</div><h2>2. Action Items & Assignments</h2><table><thead><tr><th style="width: 8%; text-align: center;">No.</th><th style="width: 44%;">Action Item Description</th><th style="width: 22%;">Assigned Owner</th><th style="width: 14%; text-align: center;">Target Due</th><th style="width: 12%; text-align: center;">Status</th></tr></thead><tbody>${actionRows}</tbody></table><h2>3. Next Steps & Follow-Up</h2><div class="content-box">${followUpDetails}</div></body></html>`;
+
+            const blob = new Blob(['\ufeff', docHTML], { type: 'application/msword' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url; a.download = `${titleText}_minutes.doc`;
+            document.body.appendChild(a); a.click(); document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast("Downloaded Word Document!");
+        }
+
+        function renderMeetingRecords() {
+            const container = document.getElementById('meeting-cards-container');
+            const searchVal = document.getElementById('meeting-search-input').value.toLowerCase().trim();
+            const filterVal = document.getElementById('meeting-status-filter').value;
+
+            const filtered = meetings.filter(m => {
+                const agendaRaw = getRecordFieldByAliases(m, ['agreedAgenda', 'agenda', 'agendas', 'agendaItems', 'agendaDetails', 'agendaFile', 'agendaFiles']);
+                const minutesRaw = getRecordFieldByAliases(m, ['conciseSummary', 'meetingMinutes', 'minutes', 'minutesSummary', 'discussion', 'summary', 'notes', 'minutesFile', 'minutesFiles']);
+                const matchSearch = (m.caseReview || '').toLowerCase().includes(searchVal) || (m.meetingTitle || m.title || '').toLowerCase().includes(searchVal) || (typeof agendaRaw === 'string' ? agendaRaw : JSON.stringify(agendaRaw || '')).toLowerCase().includes(searchVal) || (typeof minutesRaw === 'string' ? minutesRaw : JSON.stringify(minutesRaw || '')).toLowerCase().includes(searchVal);
+                const tasks = normalizeActionItems(m);
+                const matchFilter = filterVal === 'all' || (filterVal === 'completed' && tasks.length > 0 && tasks.every(a => isTaskCompleted(a.completed))) || (filterVal === 'pending' && tasks.some(a => !isTaskCompleted(a.completed))) || (filterVal === 'urgent' && tasks.some(a => !isTaskCompleted(a.completed) && getTaskUrgency(getActionDueDate(a), a.completed).isUrgent));
+                return matchSearch && matchFilter;
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="bg-white rounded-3xl p-10 text-center border border-slate-200 shadow-xs"><i class="fa-regular fa-folder-open text-4xl text-slate-300 mb-3"></i><h3 class="text-base font-bold text-slate-700">No matching meeting records found</h3><p class="text-xs text-slate-400 mt-1">Try adjusting search parameters or record a new meeting.</p></div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map(m => {
+                const actualIndex = meetings.indexOf(m);
+                const tasks = normalizeActionItems(m);
+                const doneTasks = tasks.filter(t => isTaskCompleted(t.completed)).length;
+                let overdueCount = 0, dueSoonCount = 0;
+                tasks.forEach(t => { if (!isTaskCompleted(t.completed)) { const u = getTaskUrgency(getActionDueDate(t), false); if (u.status === 'overdue') overdueCount++; else if (u.status === 'today' || u.status === 'soon') dueSoonCount++; } });
+
+                const studentName = extractStudentName(m.caseReview);
+                const customTitle = (m.meetingTitle || m.title || "").trim();
+                const displayTitleHeading = (customTitle !== "" && customTitle.toLowerCase() !== "student case review")
+                    ? (studentName ? `${escapeHTML(customTitle)} - <span class="text-blue-600">${escapeHTML(studentName)}</span>` : escapeHTML(customTitle))
+                    : (studentName ? `Student Case Review: <span class="text-blue-600">${escapeHTML(studentName)}</span>` : escapeHTML(customTitle || "Student Case Review"));
+
+                const files = normalizeDocumentEntries(Array.isArray(m.files) ? m.files : (m.resources || []), 'Attachment');
+                const filesHTML = files.length > 0 ? `<div class="flex flex-wrap gap-2 pt-1">${files.map(f => buildInteractiveFileMarkup(f, 'bg-purple-50 text-purple-700 border border-purple-200 hover:bg-purple-100')).join('')}</div>` : `<p class="text-xs text-slate-400 italic">No attachments uploaded.</p>`;
+
+                const agendaEntries = normalizeDocumentEntries(getRecordFieldByAliases(m, ['agreedAgenda', 'agenda', 'agendas', 'agendaItems', 'agendaDetails', 'agendaFile', 'agendaFiles']), 'Agreed Agenda');
+                const summaryEntries = normalizeDocumentEntries(getRecordFieldByAliases(m, ['conciseSummary', 'meetingMinutes', 'minutes', 'minutesSummary', 'discussion', 'summary', 'notes', 'minutesFile', 'minutesFiles']), 'Meeting Minutes & Outcomes');
+
+                const actionAlertChips = [];
+                if (overdueCount > 0) actionAlertChips.push(`<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-100 text-rose-700 border border-rose-200">${overdueCount} Overdue ⚠️</span>`);
+                if (dueSoonCount > 0) actionAlertChips.push(`<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800 border border-amber-200">${dueSoonCount} Due Soon ⚠️</span>`);
+
+                const actionCardsHTML = tasks.length > 0 ? tasks.map(t => {
+                    const completed = isTaskCompleted(t.completed);
+                    const rawDueDate = getActionDueDate(t);
+                    const urgency = getTaskUrgency(rawDueDate, completed);
+                    const cleanDueDate = formatFullDateWithDay(rawDueDate);
+                    let rowStyle = 'bg-blue-50/50 border-blue-100 text-slate-800', badgeHTML = '';
+                    if (completed) { rowStyle = 'bg-slate-50 border-slate-200 text-slate-400'; badgeHTML = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100/80 text-emerald-700 shrink-0">${urgency.label}</span>`; }
+                    else if (urgency.status === 'overdue' || urgency.status === 'today') { rowStyle = 'bg-rose-50/80 border-rose-200 text-rose-900'; badgeHTML = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-600 text-white shrink-0">${urgency.label}</span>`; }
+                    else if (urgency.status === 'soon') { rowStyle = 'bg-amber-50/80 border-amber-200 text-amber-950'; badgeHTML = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-500 text-white shrink-0">${urgency.label}</span>`; }
+                    else if (urgency.status === 'upcoming' && urgency.label) badgeHTML = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-100/80 text-blue-700 shrink-0">${urgency.label}</span>`;
+                    else if (urgency.status === 'none' && urgency.label) badgeHTML = `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-500 shrink-0">${urgency.label}</span>`;
+
+                    return `<div class="p-3.5 rounded-2xl border ${rowStyle} flex items-center justify-between gap-3"><label class="flex items-center gap-3 cursor-pointer flex-1"><input type="checkbox" ${completed ? 'checked' : ''} onchange="toggleActionStatus('${escapeHTML(String(m.id))}', '${escapeHTML(String(t.id))}')" class="h-4 w-4 rounded text-blue-600 border-slate-300 cursor-pointer"><div class="min-w-0"><p class="text-xs font-bold ${completed ? 'line-through text-slate-400' : 'text-slate-900'}">${escapeHTML(t.task || t.text)}</p><p class="text-[11px] text-slate-500 mt-0.5">Assigned to: <span class="font-semibold text-slate-700">${escapeHTML(t.owner || t.assignee || 'Unassigned')}</span> • Due: <span class="font-semibold ${!completed && (urgency.status === 'overdue' || urgency.status === 'today') ? 'text-rose-700' : (!completed && urgency.status === 'soon' ? 'text-amber-800' : '')}">${escapeHTML(cleanDueDate)}</span></p></div></label>${badgeHTML}</div>`;
+                }).join('') : `<p class="text-xs text-slate-400 italic">No action items recorded.</p>`;
+
+                const nextDateRaw = getRecordFieldByAliases(m, ['nextMeetingDate', 'followUpDate', 'followupDate', 'nextDate']);
+                const nextTimeRaw = getRecordFieldByAliases(m, ['nextMeetingTime', 'followUpTime', 'followupTime', 'nextTime']);
+                const unresolvedRaw = getRecordFieldByAliases(m, ['unresolvedMatters', 'unresolved', 'pendingMatters', 'followUpMatters']);
+                const remarksRaw = getRecordFieldByAliases(m, ['remarks', 'followUpRemarks', 'comments', 'notes']);
+                const followUpBoxes = [];
+
+                if (nextDateRaw || nextTimeRaw) followUpBoxes.push(`<div class="bg-teal-50/80 border border-teal-200/80 rounded-xl p-2.5 space-y-1 min-w-0"><div class="flex items-center gap-1.5"><i class="fa-regular fa-calendar-check text-teal-600 text-[10px]"></i><span class="text-[9px] font-extrabold text-teal-700 uppercase tracking-wider">Next Meeting</span></div><div class="flex flex-wrap items-center gap-1.5 text-[11px] font-bold text-slate-800 leading-snug"><span>${escapeHTML(nextDateRaw ? formatCleanDate(nextDateRaw) : 'Date not set')}</span>${nextTimeRaw ? `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-white text-teal-800 border border-teal-200/80"><i class="fa-regular fa-clock text-[9px] text-teal-600"></i>${escapeHTML(formatCleanTime(nextTimeRaw))}</span>` : ''}</div></div>`);
+                if (unresolvedRaw && String(unresolvedRaw).trim()) followUpBoxes.push(`<div class="bg-amber-50/70 border border-amber-200/70 rounded-xl p-2.5 space-y-1 min-w-0"><div class="flex items-center gap-1.5"><i class="fa-solid fa-triangle-exclamation text-amber-600 text-[10px]"></i><span class="text-[9px] font-extrabold text-amber-800 uppercase tracking-wider">Unresolved Matters</span></div><p class="text-[11px] font-medium text-slate-800 whitespace-pre-line leading-snug">${escapeHTML(unresolvedRaw)}</p></div>`);
+                if (remarksRaw && String(remarksRaw).trim()) followUpBoxes.push(`<div class="bg-slate-50 border border-slate-200/80 rounded-xl p-2.5 space-y-1 min-w-0"><div class="flex items-center gap-1.5"><i class="fa-regular fa-note-sticky text-slate-500 text-[10px]"></i><span class="text-[9px] font-extrabold text-slate-600 uppercase tracking-wider">Remarks</span></div><p class="text-[11px] font-medium text-slate-800 whitespace-pre-line leading-snug">${escapeHTML(remarksRaw)}</p></div>`);
+
+                return `
+                    <div id="meeting-card-${m.id}" class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200 space-y-5 print-card">
+                        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+                            <div>
+                                <div class="flex items-center gap-2"><span class="bg-blue-50 text-blue-700 border border-blue-200 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase">${formatShortDate(getMeetingDate(m))}</span></div>
+                                <h3 class="text-xl font-black text-slate-900 mt-1">${displayTitleHeading}</h3>
+                            </div>
+                            <div class="flex items-center gap-2 no-print">
+                                <button onclick="window.location.href='postmeeting_editRecords.html?index=${actualIndex}'" class="bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-xs font-bold px-3 py-1.5 rounded-xl transition flex items-center gap-1.5 cursor-pointer"><i class="fa-solid fa-pen-to-square"></i> Edit</button>
+                                <button onclick="exportToWord('${escapeHTML(String(m.id))}')" class="bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-bold px-3 py-1.5 rounded-xl transition flex items-center gap-1.5 cursor-pointer"><i class="fa-solid fa-file-word"></i> Export Word</button>
+                                <button onclick="deleteMeeting('${escapeHTML(String(m.id))}')" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold px-3 py-1.5 rounded-xl transition flex items-center gap-1.5 cursor-pointer"><i class="fa-solid fa-trash"></i> Delete</button>
+                            </div>
+                        </div>
+                        ${m.caseReview ? `<div class="bg-indigo-50/70 border border-indigo-100 p-4 rounded-2xl space-y-1.5"><span class="text-[10px] font-extrabold text-indigo-700 uppercase tracking-wider block">Case Review Details</span><p class="text-xs font-semibold text-slate-800 whitespace-pre-line leading-relaxed">${escapeHTML(m.caseReview)}</p></div>` : ''}
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="space-y-2 min-w-0"><h4 class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Agreed Agenda</h4>${agendaEntries.length > 0 ? `<div class="flex flex-wrap gap-2">${agendaEntries.map(doc => buildInteractiveFileMarkup(doc, 'bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-100')).join('')}</div>` : `<p class="text-xs text-slate-400 italic">No agreed agenda recorded.</p>`}</div>
+                            <div class="space-y-2 min-w-0"><h4 class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Meeting Minutes & Outcomes</h4>${summaryEntries.length > 0 ? `<div class="flex flex-wrap gap-2">${summaryEntries.map(doc => buildInteractiveFileMarkup(doc, 'bg-violet-50 text-violet-700 border border-violet-200 hover:bg-violet-100')).join('')}</div>` : `<p class="text-xs text-slate-400 italic">No meeting minutes recorded.</p>`}</div>
+                        </div>
+                        <div class="space-y-2">
+                            <div class="flex flex-wrap items-center justify-between gap-2"><h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Action Items (${doneTasks}/${tasks.length} Done)</h4>${actionAlertChips.length > 0 ? `<div class="flex items-center gap-1.5">${actionAlertChips.join('')}</div>` : ''}</div>
+                            <div class="space-y-2">${actionCardsHTML}</div>
+                        </div>
+                        <div class="space-y-2"><h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Next Steps & Follow-Up</h4>${followUpBoxes.length > 0 ? `<div class="grid grid-cols-1 sm:grid-cols-2 ${followUpBoxes.length === 2 ? '' : 'lg:grid-cols-3'} gap-2">${followUpBoxes.join('')}</div>` : `<p class="text-xs text-slate-400 italic">No next steps or follow-up details recorded.</p>`}</div>
+                        <div class="space-y-2"><h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Attachments (.PDF)</h4>${filesHTML}</div>
+                    </div>`;
+            }).join('');
+        }
+    </script>
+</body>
+</html>

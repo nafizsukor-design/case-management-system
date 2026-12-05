@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - MITRANS</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+    <!-- Auth Guard Script -->
+    <script src="auth-guard.js"></script>
+    <script>
+        enforceAuthGuard();
+    </script>
+</head>
+<body class="bg-slate-100 text-slate-800 p-4 sm:p-6 font-sans antialiased">
+<div class="max-w-6xl mx-auto space-y-6">
+    
+    <!-- Responsive Professional Header Layout -->
+    <div class="bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col lg:flex-row justify-between items-center gap-4">
+        <!-- Logo & Office Title Area -->
+        <div class="flex flex-col sm:flex-row items-center sm:items-center text-center sm:text-left gap-3 sm:gap-4 w-full lg:w-auto">
+            <div class="w-44 sm:w-52 h-14 sm:h-16 flex items-center justify-center shrink-0 overflow-hidden">
+                <img src="logo.png" alt="MITRANS Logo" class="max-h-14 sm:max-h-16 max-w-full object-contain">
+            </div>
+            <div class="sm:border-l sm:border-slate-200 sm:pl-4 pt-1 sm:pt-0 border-t sm:border-t-0 border-slate-100 w-full sm:w-auto">
+                <h1 class="text-xs sm:text-sm font-extrabold text-slate-900 tracking-tight uppercase leading-snug">
+                    MITRANS Graduate Office (MiGO)
+                </h1>
+                <p class="text-[11px] font-bold text-indigo-600 tracking-wider uppercase mt-0.5">
+                    Pre-Meeting System
+                </p>
+            </div>
+        </div>
+
+        <!-- Navigation Button Area -->
+        <div class="flex flex-wrap justify-center gap-1.5 text-xs bg-slate-50 p-2 rounded-xl border border-slate-200 items-center w-full lg:w-auto">
+            <a href="index.html" class="px-3 py-1.5 rounded font-medium bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 transition">HOME</a>
+            <a href="index_premeeting.html" class="px-3 py-1.5 rounded font-medium bg-indigo-600 text-white shadow-xs">DASHBOARD</a>
+            <a href="register_cases.html" class="px-3 py-1.5 rounded font-medium bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 transition">REGISTER</a>
+            <a href="cases.html" class="px-3 py-1.5 rounded font-medium bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 transition">CASES</a>
+            <a href="followup.html" class="px-3 py-1.5 rounded font-medium bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 transition">FOLLOW-UP</a>
+            <a href="upcoming_events.html" class="px-3 py-1.5 rounded font-medium bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 transition">EVENTS</a>
+        </div>
+    </div>
+
+    <!-- Dashboard Content -->
+    <div class="space-y-6">
+        <!-- Quick Stats Cards (3 Columns) -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
+                <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Total Cases</span>
+                <span id="stat-total" class="text-3xl font-extrabold text-slate-900 mt-2">0</span>
+            </div>
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
+                <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Completed Cases</span>
+                <span id="stat-completed" class="text-3xl font-extrabold text-emerald-600 mt-2">0</span>
+            </div>
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
+                <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Incomplete Cases</span>
+                <span id="stat-incomplete" class="text-3xl font-extrabold text-amber-600 mt-2">0</span>
+            </div>
+        </div>
+
+        <!-- Recent Cases Preview Container -->
+        <div class="bg-white p-5 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+            <div class="flex justify-between items-center pb-3 border-b border-slate-100">
+                <h3 class="text-base font-extrabold text-slate-900 tracking-tight">Recent Registered Cases</h3>
+                <a href="cases.html" class="text-xs font-semibold text-indigo-600 hover:underline">View All →</a>
+            </div>
+
+            <!-- Desktop Table View (Hidden on mobile) -->
+            <div class="hidden md:block overflow-x-auto">
+                <table class="w-full text-left text-sm">
+                    <thead>
+                        <tr class="border-b border-slate-200 text-xs text-slate-400 uppercase tracking-wider">
+                            <th class="pb-3 font-semibold">Nama Pelajar</th>
+                            <th class="pb-3 font-semibold">No. Matriks</th>
+                            <th class="pb-3 font-semibold">Kategori</th>
+                            <th class="pb-3 font-semibold">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recent-table-desktop" class="divide-y divide-slate-100">
+                        <tr><td colspan="4" class="py-4 text-center text-xs text-slate-400">Loading cases...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Mobile Cards View (Shown only on mobile screens) -->
+            <div id="recent-table-mobile" class="block md:hidden space-y-3">
+                <div class="p-6 text-center text-slate-400 text-xs font-medium bg-slate-50 rounded-xl border border-slate-200">
+                    Loading cases...
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Footer -->
+<footer class="max-w-6xl mx-auto w-full text-center py-6 text-xs text-slate-400 border-t border-slate-200/80 mt-8 space-y-1">
+    <p class="font-medium text-slate-500">© 2026 MITRANS Graduate Office (MiGO) - All rights reserved.</p>
+    
+</footer>
+
+<script>
+    //const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwcRsAeeco8O7hYGJMDL7Mei-5bz1KA2aOaIhH05DrblvQhNDYnxqTrb7P_dS8iFK7H/exec";
+    let db = [];
+
+    function getAuthToken() {
+        return localStorage.getItem('migo_token') || '';
+    }
+
+    async function loadDashboardData() {
+        let localCache = JSON.parse(localStorage.getItem('mitrans_db')) || [];
+        if (localCache.length > 0) {
+            db = localCache;
+            renderStats();
+        }
+
+        const token = getAuthToken();
+        if (!token) {
+            window.location.href = 'login_user.html';
+            return;
+        }
+
+        try {
+            const endpoint = typeof APPS_SCRIPT_URL !== 'undefined'
+                ? APPS_SCRIPT_URL
+                : "https://script.google.com/macros/s/AKfycbwcRsAeeco8O7hYGJMDL7Mei-5bz1KA2aOaIhH05DrblvQhNDYnxqTrb7P_dS8iFK7H/exec";
+            let res = await fetch(`${endpoint}?token=${encodeURIComponent(token)}`);
+            let json = await res.json();
+            if (json.status === "error" && String(json.message || "").toLowerCase().includes("unauthorized")) {
+                localStorage.removeItem('migo_token');
+                localStorage.removeItem('migo_logged_in_user');
+                localStorage.removeItem('migo_last_activity');
+                window.location.href = 'login_user.html';
+                return;
+            }
+            if (json.status === "success" && json.db) {
+                let rawCloudDb = json.db;
+                let combined = [...rawCloudDb, ...localCache];
+                let seen = new Set();
+                db = [];
+                for (let rawItem of combined) {
+                    let identifier = (rawItem.name + "|" + rawItem.cat).toLowerCase();
+                    if (!seen.has(identifier)) {
+                        seen.add(identifier);
+                        db.push(rawItem);
+                    }
+                }
+                localStorage.setItem('mitrans_db', JSON.stringify(db));
+                renderStats();
+            }
+        } catch (err) {
+            console.warn("Background cloud sync skipped, using local cache.", err);
+        }
+    }
+
+    window.addEventListener('DOMContentLoaded', loadDashboardData);
+
+    function renderStats() {
+        document.getElementById('stat-total').textContent = db.length;
+        document.getElementById('stat-completed').textContent = db.filter(i => {
+            let s = (i.status || '').toLowerCase();
+            return s === 'ready' || s === 'completed';
+        }).length;
+        document.getElementById('stat-incomplete').textContent = db.filter(i => (i.status || '').toLowerCase() === 'incomplete').length;
+
+        let desktopTbody = document.getElementById('recent-table-desktop');
+        let mobileContainer = document.getElementById('recent-table-mobile');
+        let recent = db.slice(0, 5);
+
+        if (recent.length === 0) {
+            let emptyMsg = '<tr><td colspan="4" class="py-4 text-center text-xs text-slate-400">No cases recorded yet.</td></tr>';
+            let emptyCard = '<div class="p-6 text-center text-slate-400 text-xs font-medium bg-slate-50 rounded-xl border border-slate-200">No cases recorded yet.</div>';
+            desktopTbody.innerHTML = emptyMsg;
+            mobileContainer.innerHTML = emptyCard;
+            return;
+        }
+
+        // Render Desktop Table Rows
+        desktopTbody.innerHTML = recent.map(item => {
+            let statusText = item.status || 'Incomplete';
+            let statusLower = statusText.toLowerCase();
+            let badgeClass = statusLower === 'ready' || statusLower === 'completed' 
+                ? 'bg-emerald-50 text-emerald-700 border-emerald-200/50' 
+                : 'bg-amber-50 text-amber-700 border-amber-200/50';
+
+            return `
+                <tr class="hover:bg-slate-50/80 transition">
+                    <td class="py-3.5 font-medium text-slate-900">${item.name || 'N/A'}</td>
+                    <td class="py-3.5 text-slate-600 text-xs">${item.matric || '-'}</td>
+                    <td class="py-3.5 text-slate-600 text-xs">${item.cat || 'General'}</td>
+                    <td class="py-3.5"><span class="px-2.5 py-1 rounded-lg text-xs font-semibold border ${badgeClass}">${statusText}</span></td>
+                </tr>
+            `;
+        }).join('');
+
+        // Render Mobile Cards
+        mobileContainer.innerHTML = recent.map(item => {
+            let statusText = item.status || 'Incomplete';
+            let statusLower = statusText.toLowerCase();
+            let badgeClass = statusLower === 'ready' || statusLower === 'completed' 
+                ? 'bg-emerald-50 text-emerald-700 border-emerald-200/50' 
+                : 'bg-amber-50 text-amber-700 border-amber-200/50';
+
+            return `
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2">
+                    <div class="flex justify-between items-start gap-2">
+                        <div>
+                            <h3 class="font-bold text-slate-800 text-sm leading-snug">${item.name || 'N/A'}</h3>
+                            <p class="text-xs font-mono text-slate-500">${item.matric || '-'}</p>
+                        </div>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border whitespace-nowrap ${badgeClass}">
+                            ${statusText}
+                        </span>
+                    </div>
+                    <div class="bg-white p-2.5 rounded-lg border border-slate-200/80 text-xs">
+                        <span class="text-slate-400 text-[10px] font-semibold uppercase block">Kategori</span>
+                        <span class="font-medium text-slate-700">${item.cat || 'General'}</span>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-slate-50 text-slate-800">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin List - Admin Management System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = { theme: { extend: { fontFamily: { sans: ['Inter', 'sans-serif'] } } } }
+    </script>
+    <style>
+        html { zoom: 85%; }
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        .header-purple-accent { box-shadow: 0 4px 20px -2px rgba(124, 58, 237, 0.08); }
+    </style>
+    <!-- Include Auth Guard Script -->
+    <script src="auth-guard.js"></script>
+</head>
+<body class="min-h-full font-sans bg-slate-50 text-slate-800 antialiased selection:bg-purple-600 selection:text-white flex flex-col">
+
+    <!-- Header Banner -->
+    <header class="bg-[#0B2545] text-white shadow-md sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5 sm:gap-3">
+            
+            <!-- Logo & Brand Title -->
+            <div class="flex items-center space-x-2.5 sm:space-x-3 min-w-0">
+                <img id="migo-header-logo" 
+                     src="mitranslogo.png" 
+                     alt="MITRANS Logo" 
+                     onerror="this.onerror=null; this.src='https://placehold.co/180x60/0C2B47/FACC15?text=MITRANS';"
+                     class="max-h-[32px] sm:max-h-[40px] w-auto object-contain shrink-0" />
+                <div class="min-w-0">
+                    <h1 class="text-sm sm:text-lg font-bold tracking-tight text-white leading-tight truncate">
+                        MITRANS Graduate Office (MiGO)
+                    </h1>
+                    <p class="text-[10px] sm:text-[11px] text-purple-200 font-medium truncate">Admin Management System</p>
+                </div>
+            </div>
+            
+            <!-- Navigation Action -->
+            <div class="flex items-center gap-2 shrink-0 ml-auto sm:ml-0">
+                <button onclick="window.location.href='index.html'" class="bg-purple-900/60 hover:bg-purple-800 text-white text-[10px] sm:text-[11px] font-bold px-3 py-1.5 rounded-full border border-purple-700/60 transition flex items-center gap-1.5 shadow-sm">
+                    <i class="fa-solid fa-house text-[10px]"></i>
+                    <span>Home</span>
+                </button>
+            </div>
+
+        </div>
+    </header>
+
+    <div class="max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 space-y-6 flex-1">
+        <section class="space-y-6">
+            <!-- Header Section -->
+            <div class="bg-white rounded-3xl p-6 sm:p-8 header-purple-accent border-b-2 border-purple-100 border-x border-t border-slate-200/80 relative overflow-hidden space-y-4">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 relative z-10">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-2xl bg-purple-50 border border-purple-200 flex items-center justify-center text-purple-600 text-xl shadow-xs shrink-0">
+                            <i class="fa-solid fa-user-shield"></i>
+                        </div>
+                        <div>
+                            <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-slate-900">Registered Admins</h1>
+                            <p class="text-xs sm:text-sm text-slate-500 font-medium mt-0.5">Manage system administrator credentials and transfer admin roles securely.</p>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                        <div class="relative min-w-[240px] sm:w-72">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                            <input type="text" id="search-input" oninput="handleSearch()" placeholder="Search Name, Staff ID, Email..." 
+                                class="w-full bg-slate-50 border border-slate-200 rounded-2xl pl-10 pr-9 py-2.5 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-purple-600 focus:bg-white focus:ring-2 focus:ring-purple-500/20 transition font-medium">
+                            <button id="search-clear-btn" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                                <i class="fa-solid fa-xmark text-sm"></i>
+                            </button>
+                        </div>
+
+                        <button onclick="window.location.href='admin_register.html'" class="bg-purple-600 hover:bg-purple-700 text-white font-bold text-sm px-5 py-2.5 rounded-2xl transition-all duration-200 shadow-md shadow-purple-600/20 active:scale-95 flex items-center justify-center gap-2 shrink-0 border border-purple-500/30">
+                            <i class="fa-solid fa-plus text-xs"></i>
+                            <span>Add New Admin</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Table Card -->
+            <div class="bg-white rounded-3xl p-5 sm:p-7 shadow-sm border border-slate-200 space-y-5">
+                <div class="flex items-center justify-between px-1">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                        <span id="badge-count" class="text-xs font-extrabold bg-purple-50 border border-purple-200 text-purple-800 px-3.5 py-1.5 rounded-full shadow-xs">
+                            0 Users Registered
+                        </span>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 text-slate-600 text-xs uppercase tracking-wider font-extrabold border-b border-slate-200">
+                                <th class="py-4 px-5">Full Name</th>
+                                <th class="py-4 px-5">Staff ID</th>
+                                <th class="py-4 px-5">Staff Email</th>
+                                <th class="py-4 px-5">Registered Date</th>
+                                <th class="py-4 px-5 text-center">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-table-body" class="divide-y divide-slate-100 text-sm text-slate-700">
+                            <!-- Populated dynamically -->
+                        </tbody>
+                    </table>
+
+                    <div id="empty-state" class="hidden py-16 text-center bg-slate-50/50">
+                        <div class="w-16 h-16 bg-purple-50 border border-purple-200 text-purple-600 rounded-2xl flex items-center justify-center mx-auto mb-3 text-2xl shadow-xs">
+                            <i class="fa-solid fa-folder-open"></i>
+                        </div>
+                        <h4 class="text-base font-bold text-slate-800">No Users Found</h4>
+                        <p class="text-xs text-slate-500 max-w-sm mx-auto mt-1" id="empty-state-msg">No records match your search query or the Users sheet is empty.</p>
+                        <button onclick="window.location.href='admin_register.html'" class="mt-4 bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition shadow-md">
+                            <i class="fa-solid fa-plus mr-1"></i> Add New Admin Now
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Transfer Admin Role Modal -->
+    <div id="transfer-modal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white border border-slate-200 max-w-md w-full p-6 space-y-4 shadow-2xl rounded-3xl">
+            <div class="w-12 h-12 rounded-2xl bg-amber-50 border border-amber-200 text-amber-600 flex items-center justify-center text-xl">
+                <i class="fa-solid fa-user-gear"></i>
+            </div>
+            <div>
+                <h3 class="text-lg font-black text-slate-900">Transfer Admin Role</h3>
+                <p class="text-xs text-slate-500 font-medium mt-1">You are transferring sole administrator privileges to <span id="transfer-target-name" class="font-bold text-slate-800"></span> (<span id="transfer-target-email" class="font-mono text-purple-700"></span>).</p>
+            </div>
+            <div class="space-y-3">
+                <div>
+                    <label for="transfer-current-email" class="block text-xs font-bold text-slate-700 mb-1">Your Current Admin Email</label>
+                    <input id="transfer-current-email" type="email" placeholder="Enter your active admin email" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-purple-600 font-medium">
+                </div>
+            </div>
+            <div class="flex items-center justify-end gap-3 pt-2">
+                <button onclick="closeTransferModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-4 py-2.5 rounded-xl border">Cancel</button>
+                <button id="confirm-transfer-btn" onclick="executeTransfer()" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition shadow-md flex items-center gap-1.5">
+                    <span id="transfer-btn-text">Confirm Transfer</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Modal -->
+    <div id="delete-modal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white border border-slate-200 max-w-md w-full p-6 space-y-4 shadow-2xl rounded-3xl">
+            <div class="w-12 h-12 rounded-2xl bg-rose-50 border border-rose-200 text-rose-600 flex items-center justify-center text-xl">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <div>
+                <h3 class="text-lg font-black text-slate-900">Delete Administrator?</h3>
+                <p class="text-xs text-slate-500 font-medium mt-1">Are you sure you want to permanently delete <span id="delete-admin-name" class="font-bold text-slate-800"></span>?</p>
+            </div>
+            <div class="space-y-3">
+                <div>
+                    <label for="delete-admin-email" class="block text-xs font-bold text-slate-700 mb-1">Authorized Admin Email</label>
+                    <input id="delete-admin-email" type="email" autocomplete="username" required placeholder="Enter your email" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-purple-600 font-medium">
+                </div>
+                <div>
+                    <label for="delete-admin-password" class="block text-xs font-bold text-slate-700 mb-1">Confirm Admin Password</label>
+                    <input id="delete-admin-password" type="password" autocomplete="current-password" required placeholder="Enter your password" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-purple-600 font-medium">
+                </div>
+            </div>
+            <div class="flex items-center justify-end gap-3 pt-2">
+                <button onclick="closeDeleteModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-4 py-2.5 rounded-xl border">Cancel</button>
+                <button id="confirm-delete-btn" onclick="executeDelete()" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition shadow-md flex items-center gap-1.5">
+                    <span id="delete-btn-text">Delete Admin</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="max-w-6xl mx-auto w-full text-center py-6 text-xs text-slate-400 border-t border-slate-200/80 mt-8 space-y-1">
+        <p class="font-medium text-slate-500">© 2026 MITRANS Graduate Office (MiGO) - All rights reserved.</p>
+    </footer>
+
+    <script>
+        const STORAGE_KEY = 'mitrans_users_db';
+        let admins = [];
+        let adminToDeleteId = null;
+        let adminToTransferEmail = null;
+
+        function getAuthToken() {
+            return localStorage.getItem('migo_token') || '';
+        }
+
+        function clearAuthSessionAndRedirect() {
+            localStorage.removeItem('migo_token');
+            localStorage.removeItem('migo_logged_in_user');
+            localStorage.removeItem('migo_last_activity');
+            window.location.href = 'login_user.html';
+        }
+
+        function formatFormattedDate(val) {
+            if (!val || val === 'N/A') return 'N/A';
+            let numVal = Number(val);
+            if (!isNaN(numVal) && isFinite(numVal)) {
+                if (numVal > 30000 && numVal < 60000) {
+                    let utcDays = Math.floor(numVal - 25569);
+                    let utcValue = utcDays * 86400;
+                    let dateInfo = new Date(utcValue * 1000);
+                    let fractionalDay = numVal - Math.floor(numVal) + 0.0000001;
+                    let totalSeconds = Math.floor(86400 * fractionalDay);
+                    let seconds = totalSeconds % 60;
+                    let hours = Math.floor(totalSeconds / 3600);
+                    let minutes = Math.floor((totalSeconds % 3600) / 60);
+                    dateInfo.setUTCHours(hours, minutes, seconds);
+                    return dateInfo.toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+                }
+                let dateObj = new Date(numVal > 1e11 ? numVal : numVal * 1000);
+                if (!isNaN(dateObj.getTime())) {
+                    return dateObj.toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+                }
+            }
+            let d = new Date(val);
+            if (!isNaN(d.getTime())) {
+                return d.toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+            }
+            return String(val);
+        }
+
+        // Immediately render whatever is currently in localStorage
+        try {
+            let localCache = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+            if (localCache.length > 0) {
+                admins = localCache;
+                renderDashboard();
+            }
+        } catch(e) {
+            console.error("Local storage read error", e);
+        }
+
+        async function loadAdminsDatabase() {
+            try {
+                admins = await fetchAdminsFromDatabase();
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(admins));
+                renderDashboard();
+            } catch (err) {
+                console.warn("Background cloud sync skipped or failed, using local cache.", err);
+                renderDashboard();
+            }
+        }
+
+        async function fetchAdminsFromDatabase() {
+            const token = getAuthToken();
+            if (!token) {
+                clearAuthSessionAndRedirect();
+                throw new Error("Missing authentication token.");
+            }
+
+            const response = await fetch(`${APPS_SCRIPT_URL}?action=getUsers&token=${encodeURIComponent(token)}&_=${Date.now()}`);
+            if (!response.ok) throw new Error("Database request failed with status " + response.status);
+
+            const json = await response.json();
+            if (json.status === "error" && String(json.message || "").toLowerCase().includes("unauthorized")) {
+                clearAuthSessionAndRedirect();
+                throw new Error("Unauthorized session.");
+            }
+
+            const rawData = json.status === "success" && Array.isArray(json.db)
+                ? json.db
+                : Array.isArray(json) ? json : null;
+            if (!rawData) throw new Error(json.message || "Unexpected response while loading administrators.");
+
+            return rawData.map((item, index) => ({
+                id: String(item.staffid || item.email || ('adm_' + index)).trim(),
+                fullname: String(item.fullname || 'Unnamed').trim(),
+                staffid: String(item.staffid || 'N/A').trim(),
+                email: String(item.email || 'N/A').trim(),
+                createdAt: formatFormattedDate(item.timestamp || item.createdAt || 'N/A')
+            }));
+        }
+
+        // Enforce Admin Guard and Load Page on DOMContentLoaded
+        window.addEventListener('DOMContentLoaded', async () => {
+            await enforceAdminGuard();
+            loadAdminsDatabase();
+        });
+
+        function renderDashboard() {
+            const tbody = document.getElementById('admin-table-body');
+            const emptyState = document.getElementById('empty-state');
+            const searchInput = document.getElementById('search-input');
+            const searchVal = searchInput ? searchInput.value.toLowerCase().trim() : '';
+
+            const filtered = admins.filter(a => {
+                const name = (a.fullname || '').toLowerCase();
+                const staffId = (a.staffid || '').toLowerCase();
+                const email = (a.email || '').toLowerCase();
+                return name.includes(searchVal) || staffId.includes(searchVal) || email.includes(searchVal);
+            });
+
+            const badgeCount = document.getElementById('badge-count');
+            if (badgeCount) {
+                badgeCount.innerText = `${filtered.length} User${filtered.length === 1 ? '' : 's'} Registered`;
+            }
+            
+            tbody.innerHTML = '';
+
+            if (filtered.length === 0) {
+                emptyState.classList.remove('hidden');
+                return;
+            } else {
+                emptyState.classList.add('hidden');
+            }
+
+            filtered.forEach(admin => {
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-purple-50/40 transition duration-150 border-b border-slate-100";
+                const recordKey = admin.staffid;
+
+                tr.innerHTML = `
+                    <td class="py-4 px-5"><span class="font-bold text-slate-900">${escapeHtml(admin.fullname)}</span></td>
+                    <td class="py-4 px-5 font-mono text-xs font-bold text-purple-800"><span class="bg-purple-50 border border-purple-200 px-2.5 py-1 rounded-md">${escapeHtml(admin.staffid)}</span></td>
+                    <td class="py-4 px-5 text-slate-600 font-medium">${escapeHtml(admin.email)}</td>
+                    <td class="py-4 px-5 text-xs text-slate-500">${escapeHtml(admin.createdAt)}</td>
+                    <td class="py-4 px-5 text-center">
+                        <div class="flex items-center justify-center gap-1">
+                            <button onclick="promptTransfer('${escapeHtml(admin.email)}', '${escapeHtml(admin.fullname)}')" class="p-2 text-amber-600 hover:bg-amber-50 rounded-xl transition" title="Transfer Admin Role"><i class="fa-solid fa-user-gear text-sm"></i></button>
+                            <button onclick="window.location.href='admin_detail.html?id=${escapeHtml(recordKey)}'" class="p-2 text-purple-600 hover:bg-purple-50 rounded-xl transition" title="View"><i class="fa-solid fa-eye text-sm"></i></button>
+                            <button onclick="window.location.href='admin_edit.html?id=${escapeHtml(recordKey)}'" class="p-2 text-amber-600 hover:bg-amber-50 rounded-xl transition" title="Edit"><i class="fa-solid fa-pen-to-square text-sm"></i></button>
+                            <button onclick="promptDelete('${escapeHtml(recordKey)}')" class="p-2 text-rose-600 hover:bg-rose-50 rounded-xl transition" title="Delete"><i class="fa-solid fa-trash text-sm"></i></button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function handleSearch() {
+            const input = document.getElementById('search-input');
+            const clearBtn = document.getElementById('search-clear-btn');
+            if (clearBtn) {
+                clearBtn.classList.toggle('hidden', input.value.length === 0);
+            }
+            renderDashboard();
+        }
+
+        function clearSearch() {
+            const input = document.getElementById('search-input');
+            const clearBtn = document.getElementById('search-clear-btn');
+            if (input) input.value = '';
+            if (clearBtn) clearBtn.classList.add('hidden');
+            renderDashboard();
+        }
+
+        function promptTransfer(email, name) {
+            adminToTransferEmail = email;
+            document.getElementById('transfer-target-name').innerText = name;
+            document.getElementById('transfer-target-email').innerText = email;
+            
+            try {
+                const session = JSON.parse(localStorage.getItem('migo_logged_in_user') || '{}');
+                document.getElementById('transfer-current-email').value = session.email || '';
+            } catch (err) {
+                document.getElementById('transfer-current-email').value = '';
+            }
+
+            document.getElementById('transfer-modal').classList.remove('hidden');
+        }
+
+        function closeTransferModal() {
+            document.getElementById('transfer-modal').classList.add('hidden');
+            adminToTransferEmail = null;
+        }
+
+        async function executeTransfer() {
+            if (!adminToTransferEmail) return;
+
+            const currentEmail = document.getElementById('transfer-current-email').value.trim();
+            if (!currentEmail) {
+                alert("Please enter your current admin email address to confirm.");
+                return;
+            }
+
+            const token = getAuthToken();
+            if (!token) {
+                clearAuthSessionAndRedirect();
+                return;
+            }
+
+            const confirmBtn = document.getElementById('confirm-transfer-btn');
+            const btnText = document.getElementById('transfer-btn-text');
+            if (btnText) btnText.innerText = "Transferring...";
+            if (confirmBtn) confirmBtn.disabled = true;
+
+            try {
+                const response = await fetch(APPS_SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({
+                        action: 'transferAdmin',
+                        token: token,
+                        currentEmail: currentEmail,
+                        newAdminEmail: adminToTransferEmail
+                    })
+                });
+
+                alert("Admin role successfully transferred to " + adminToTransferEmail + ". Please sign in again with your new admin account.");
+                clearAuthSessionAndRedirect();
+            } catch (err) {
+                console.error('Transfer request failed:', err);
+                alert('Could not transfer admin role: ' + err.message);
+                if (btnText) btnText.innerText = "Confirm Transfer";
+                if (confirmBtn) confirmBtn.disabled = false;
+            }
+        }
+
+        function promptDelete(id) {
+            const admin = admins.find(a => a.staffid === id);
+            if (!admin) return;
+            adminToDeleteId = id;
+            document.getElementById('delete-admin-name').innerText = admin.fullname;
+            document.getElementById('delete-admin-password').value = '';
+            
+            try {
+                const session = JSON.parse(localStorage.getItem('migo_logged_in_user') || '{}');
+                document.getElementById('delete-admin-email').value = session.email || '';
+            } catch (err) {
+                document.getElementById('delete-admin-email').value = '';
+            }
+
+            document.getElementById('delete-modal').classList.remove('hidden');
+        }
+
+        function closeDeleteModal() {
+            document.getElementById('delete-modal').classList.add('hidden');
+            document.getElementById('delete-admin-password').value = '';
+            adminToDeleteId = null;
+        }
+
+        async function executeDelete() {
+            if (!adminToDeleteId) return;
+
+            const adminEmail = document.getElementById('delete-admin-email').value.trim();
+            const adminPassword = document.getElementById('delete-admin-password').value;
+
+            if (!adminEmail || !adminPassword) {
+                alert("Please enter both your admin email and password to confirm deletion.");
+                return;
+            }
+
+            const token = getAuthToken();
+            if (!token) {
+                clearAuthSessionAndRedirect();
+                return;
+            }
+
+            const confirmBtn = document.getElementById('confirm-delete-btn');
+            const btnText = document.getElementById('delete-btn-text');
+            if (btnText) btnText.innerText = "Deleting...";
+            if (confirmBtn) confirmBtn.disabled = true;
+
+            const deletingId = adminToDeleteId;
+            const adminToDelete = admins.find(admin => admin.staffid === deletingId);
+
+            try {
+                await fetch(APPS_SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({
+                        action: 'deleteUser',
+                        token: token,
+                        staffId: deletingId,
+                        staffid: deletingId,
+                        email: adminToDelete ? adminToDelete.email : '',
+                        adminEmail: adminEmail,
+                        adminPassword: adminPassword
+                    })
+                });
+
+                let updatedAdmins;
+                for (let attempt = 0; attempt < 3; attempt++) {
+                    await new Promise(resolve => setTimeout(resolve, 600));
+                    updatedAdmins = await fetchAdminsFromDatabase();
+                    if (!updatedAdmins.some(admin => admin.staffid === deletingId)) break;
+                }
+
+                if (updatedAdmins && updatedAdmins.some(admin => admin.staffid === deletingId)) {
+                    throw new Error("Deletion failed. Check if your admin email or password is correct.");
+                }
+
+                admins = updatedAdmins || admins.filter(a => a.staffid !== deletingId);
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(admins));
+                renderDashboard();
+                closeDeleteModal();
+                alert("User successfully deleted from database.");
+            } catch (err) {
+                console.error('Delete request failed:', err);
+                alert('Could not delete user: ' + err.message);
+            } finally {
+                if (btnText) btnText.innerText = "Delete Admin";
+                if (confirmBtn) confirmBtn.disabled = false;
+            }
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+        }
+    </script>
+</body>
+</html>

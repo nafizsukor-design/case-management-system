@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-slate-50 text-slate-800">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MITRANS Graduate Office (MiGO) - Master Tracker</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        navy: { 800: '#0B2545', 900: '#07182E' },
+                        migoBg: '#F0F6FB',
+                        migoAgendaBg: '#EBF3FA',
+                        migoBlue: '#0084FF',
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Auth Guard Script -->
+    <script src="auth-guard.js"></script>
+    <script>enforceAuthGuard();</script>
+
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #F0F6FB; color: #1E293B; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #F1F5F9; }
+        ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 4px; }
+    </style>
+</head>
+<body class="min-h-full flex flex-col antialiased">
+
+    <!-- Mobile-Friendly Dark Navy Header Banner -->
+    <header class="bg-[#0B2545] text-white shadow-md sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-3.5 sm:px-6 py-2.5 sm:py-3 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5 sm:gap-3">
+            
+            <!-- Logo & Brand Title -->
+            <div class="flex items-center space-x-2.5 sm:space-x-3 min-w-0">
+                <img id="migo-header-logo" 
+                     src="mitranslogo.png" 
+                     alt="MITRANS Logo" 
+                     onerror="this.onerror=null; this.src='https://placehold.co/180x60/0C2B47/FACC15?text=MITRANS';"
+                     class="max-h-[32px] sm:max-h-[40px] w-auto object-contain shrink-0" />
+                <div class="min-w-0">
+                    <h1 class="text-sm sm:text-lg font-bold tracking-tight text-white leading-tight truncate">
+                        MITRANS Graduate Office (MiGO)
+                    </h1>
+                    <p class="text-[10px] sm:text-[11px] text-slate-300 font-medium truncate">Master Action Items Tracker</p>
+                </div>
+            </div>
+            
+            <!-- Dashboard Navigation Button -->
+            <div class="flex items-center gap-2 shrink-0 ml-auto sm:ml-0">
+                <button onclick="window.location.href='postmeeting_dashboard.html'" class="bg-slate-800 hover:bg-slate-700 text-white text-[10px] sm:text-[11px] font-bold px-3 py-1.5 rounded-full border border-slate-700 transition flex items-center gap-1.5 shadow-sm">
+                    <i class="fa-solid fa-arrow-left text-[10px]"></i>
+                    <span>Dashboard</span>
+                </button>
+            </div>
+
+        </div>
+    </header>
+
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
+
+        <!-- Master Tracker Control Bar -->
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div>
+                <h2 class="text-base font-black text-slate-900">Master Action Items Tracker</h2>
+                <p class="text-xs text-slate-500 mt-0.5">Centralized overview with automated near-due deadline tracking.</p>
+            </div>
+
+            <div class="flex items-center gap-2.5 w-full sm:w-auto">
+                <label for="tracker-filter" class="text-xs font-bold text-slate-500 whitespace-nowrap">Filter:</label>
+                <select id="tracker-filter" onchange="renderMasterTracker()" class="bg-slate-50 border border-slate-200 text-slate-700 text-xs font-semibold rounded-xl px-3.5 py-2 focus:outline-none focus:border-blue-500 cursor-pointer">
+                    <option value="all">All Items</option>
+                    <option value="urgent">Urgent / Due Soon / Overdue ⚠️</option>
+                    <option value="pending">All Pending</option>
+                    <option value="completed">Completed Only</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Master Tracker Table -->
+        <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-extrabold text-slate-500 uppercase tracking-wider">
+                            <th class="py-3.5 px-4 w-12 text-center">Status</th>
+                            <th class="py-3.5 px-4">Action Item Description</th>
+                            <th class="py-3.5 px-4">Meeting Reference</th>
+                            <th class="py-3.5 px-4">Assigned To</th>
+                            <th class="py-3.5 px-4">Due Date</th>
+                            <th class="py-3.5 px-6 text-center whitespace-nowrap">Urgency</th>
+                        </tr>
+                    </thead>
+                    <tbody id="master-tracker-tbody" class="divide-y divide-slate-100 text-xs text-slate-700 font-medium">
+                        <!-- Rendered dynamically -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-4 right-4 bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl flex items-center gap-3 transform translate-y-20 opacity-0 transition-all duration-300 z-50 pointer-events-none">
+        <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400 text-base"></i>
+        <span id="toast-message" class="text-xs font-medium">Notification</span>
+    </div>
+
+    <!-- Scripts -->
+    <script>
+       // const APPS_SCRIPT_URL = typeof window.APPS_SCRIPT_URL !== 'undefined'
+         //   ? window.APPS_SCRIPT_URL
+           // : "https://script.google.com/macros/s/AKfycbwcRsAeeco8O7hYGJMDL7Mei-5bz1KA2aOaIhH05DrblvQhNDYnxqTrb7P_dS8iFK7H/exec";
+        const STORAGE_KEY = 'mitrans_postmeeting_db';
+        let meetings = [];
+
+        function getAuthToken() {
+            return localStorage.getItem('migo_token') || '';
+        }
+
+        function clearAuthSessionAndRedirect() {
+            localStorage.removeItem('migo_token');
+            localStorage.removeItem('migo_logged_in_user');
+            localStorage.removeItem('migo_last_activity');
+            window.location.href = 'login_user.html';
+        }
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            loadInitialData();
+            
+            const urlParams = new URLSearchParams(window.location.search);
+            const filterParam = urlParams.get('filter');
+            if (filterParam) {
+                const selectEl = document.getElementById('tracker-filter');
+                if (selectEl) {
+                    selectEl.value = filterParam;
+                }
+            }
+
+            renderMasterTracker();
+            await syncWithBackend();
+        });
+
+        function loadInitialData() {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) { try { meetings = JSON.parse(saved); } catch (e) { meetings = []; } }
+        }
+
+        async function syncWithBackend() {
+            const token = getAuthToken();
+            if (!token) {
+                clearAuthSessionAndRedirect();
+                return;
+            }
+
+            try {
+                let res = await fetch(`${APPS_SCRIPT_URL}?action=getPostMeetings&token=${encodeURIComponent(token)}`);
+                let json = await res.json();
+                if (json.status === "error" && String(json.message || "").toLowerCase().includes("unauthorized")) {
+                    clearAuthSessionAndRedirect();
+                    return;
+                }
+                if (json.status === "success" && json.db) {
+                    meetings = json.db;
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(meetings));
+                    renderMasterTracker();
+                }
+            } catch (err) {
+                console.warn("Spreadsheet fetch failed, using local cache.", err);
+            }
+        }
+
+        function saveDataToStorage() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(meetings));
+        }
+
+        function parseDueDate(value) {
+            if (!value) return null;
+
+            if (typeof value === 'string') {
+                const isoMatch = value.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+                if (isoMatch) {
+                    const year = Number(isoMatch[1]), month = Number(isoMatch[2]) - 1, day = Number(isoMatch[3]);
+                    const date = new Date(year, month, day);
+                    return date.getFullYear() === year && date.getMonth() === month && date.getDate() === day ? date : null;
+                }
+            }
+
+            const date = new Date(value);
+            if (!isNaN(date.getTime())) return date;
+
+            if (typeof value === 'string') {
+                const match = value.match(/^(?:[A-Za-z]{3}\s+)?([A-Za-z]{3})\s+(\d{1,2})\s+(\d{4})\b/);
+                if (match) {
+                    const month = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+                        .findIndex(name => name.toLowerCase() === match[1].toLowerCase());
+                    if (month >= 0) {
+                        const year = Number(match[3]), day = Number(match[2]);
+                        const parsed = new Date(year, month, day);
+                        if (parsed.getFullYear() === year && parsed.getMonth() === month && parsed.getDate() === day) return parsed;
+                    }
+                }
+            }
+            return null;
+        }
+
+        function formatCleanDate(str) {
+            if (!str) return 'N/A';
+            const date = parseDueDate(str);
+            return date
+                ? date.toLocaleDateString('en-GB', { weekday: 'long', day: '2-digit', month: 'short', year: 'numeric' })
+                : str;
+        }
+
+        function showToast(msg, type = "success") {
+            const toast = document.getElementById('toast');
+            const icon = document.getElementById('toast-icon');
+            document.getElementById('toast-message').innerText = msg;
+            icon.className = type === "warning" ? "fa-solid fa-triangle-exclamation text-amber-400 text-base" : "fa-solid fa-circle-check text-emerald-400 text-base";
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => toast.classList.add('translate-y-20', 'opacity-0'), 3000);
+        }
+
+        function getTaskUrgency(dueDateStr, isCompleted) {
+            if (isCompleted || !dueDateStr) return { isUrgent: false, label: 'Completed' };
+            
+            const due = parseDueDate(dueDateStr);
+            if (!due) return { isUrgent: false, label: 'Pending' };
+
+            const today = new Date();
+            today.setHours(0,0,0,0);
+            due.setHours(0,0,0,0);
+
+            const diffDays = Math.round((due - today) / (1000 * 60 * 60 * 24));
+
+            if (diffDays < 0) return { isUrgent: true, label: `OVERDUE (${Math.abs(diffDays)}d) ⚠️` };
+            if (diffDays <= 3) return { isUrgent: true, label: diffDays === 0 ? "DUE TODAY ⚠️" : `DUE IN ${diffDays}d ⚠️` };
+            return { isUrgent: false, label: 'Pending' };
+        }
+
+        async function toggleActionStatus(meetingId, taskId) {
+            const meeting = meetings.find(m => m.id === meetingId);
+            if (!meeting) return;
+            const task = meeting.actionItems.find(t => t.id === taskId);
+            if (!task) return;
+
+            task.completed = !task.completed;
+            meeting.updatedAt = new Date().toISOString();
+            saveDataToStorage();
+            renderMasterTracker();
+            showToast(task.completed ? "Task marked as Completed" : "Task marked as Pending");
+
+            const token = getAuthToken();
+            if (!token) {
+                clearAuthSessionAndRedirect();
+                return;
+            }
+
+            try {
+                await fetch(APPS_SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: "savePostMeeting", token: token, db: meetings })
+                });
+            } catch (err) {
+                console.warn("Sync failed.", err);
+            }
+        }
+
+        function renderMasterTracker() {
+            const tbody = document.getElementById('master-tracker-tbody');
+            const filter = document.getElementById('tracker-filter').value;
+
+            let allItems = [];
+            meetings.forEach(m => {
+                const tasks = m.actionItems || [];
+                tasks.forEach(item => {
+                    const urgency = getTaskUrgency(item.dueDate, item.completed);
+                    allItems.push({
+                        ...item,
+                        meetingId: m.id,
+                        meetingTitle: m.meetingTitle || m.title || 'Untitled Meeting',
+                        urgency
+                    });
+                });
+            });
+
+            if (filter === 'completed') allItems = allItems.filter(i => i.completed);
+            if (filter === 'pending') allItems = allItems.filter(i => !i.completed);
+            if (filter === 'urgent') allItems = allItems.filter(i => !i.completed && i.urgency.isUrgent);
+
+            if (allItems.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-10 text-center text-slate-400 text-xs">No action items found for the selected filter.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = allItems.map(item => `
+                <tr class="hover:bg-slate-50/80 transition ${!item.completed && item.urgency.isUrgent ? 'bg-rose-50/50' : ''}">
+                    <td class="py-3.5 px-4 text-center">
+                        <input type="checkbox" ${item.completed ? 'checked' : ''} onchange="toggleActionStatus('${item.meetingId}', '${item.id}')" class="h-4 w-4 rounded text-blue-600 border-slate-300 cursor-pointer">
+                    </td>
+                    <td class="py-3.5 px-4">
+                        <span class="${item.completed ? 'line-through text-slate-400' : (item.urgency.isUrgent ? 'font-bold text-rose-900' : 'text-slate-900')}">
+                            ${escapeHTML(item.task || item.text)}
+                        </span>
+                    </td>
+                    <td class="py-3.5 px-4">
+                        <button onclick="window.location.href='postmeeting_meetingRecords.html?filter=urgent#meeting-card-${item.meetingId}'" class="font-bold text-blue-600 hover:underline">
+                            ${escapeHTML(item.meetingTitle)}
+                        </button>
+                    </td>
+                    <td class="py-3.5 px-4 text-slate-700">${escapeHTML(item.owner || item.assignee || 'Unassigned')}</td>
+                    <td class="py-3.5 px-4 font-mono text-slate-600">${formatCleanDate(item.dueDate)}</td>
+                    <td class="py-3.5 px-6 text-center whitespace-nowrap">
+                        ${item.completed ? '<span class="inline-block px-3 py-1 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700">Completed</span>' : (item.urgency.isUrgent ? `<span class="inline-block px-3 py-1 rounded-full text-[10px] font-extrabold bg-rose-600 text-white animate-pulse whitespace-nowrap">${item.urgency.label}</span>` : '<span class="inline-block px-3 py-1 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600">Pending</span>')}
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function escapeHTML(str) {
+            return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+    </script>
+</body>
+</html>

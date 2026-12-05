@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upcoming Events - MITRANS</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+    <!-- Auth Guard Script -->
+    <script src="auth-guard.js"></script>
+    <script>
+        enforceAuthGuard();
+    </script>
+</head>
+<body class="bg-slate-100 text-slate-800 p-4 sm:p-6 font-sans antialiased">
+<div class="max-w-6xl mx-auto space-y-6">
+    
+    <!-- Responsive Professional Header Layout -->
+    <div class="bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col lg:flex-row justify-between items-center gap-4">
+        <!-- Logo & Office Title Area -->
+        <div class="flex flex-col sm:flex-row items-center sm:items-center text-center sm:text-left gap-3 sm:gap-4 w-full lg:w-auto">
+            <div class="w-44 sm:w-52 h-14 sm:h-16 flex items-center justify-center shrink-0 overflow-hidden">
+                <img src="logo.png" alt="MITRANS Logo" class="max-h-14 sm:max-h-16 max-w-full object-contain">
+            </div>
+            <div class="sm:border-l sm:border-slate-200 sm:pl-4 pt-1 sm:pt-0 border-t sm:border-t-0 border-slate-100 w-full sm:w-auto">
+                <h1 class="text-xs sm:text-sm font-extrabold text-slate-900 tracking-tight uppercase leading-snug">
+                    MITRANS Graduate Office (MiGO)
+                </h1>
+                <p class="text-[11px] font-bold text-indigo-600 tracking-wider uppercase mt-0.5">
+                    Pre-Meeting System
+                </p>
+            </div>
+        </div>
+
+        <!-- Navigation Button Area -->
+        <div class="flex flex-wrap justify-center gap-1.5 text-xs bg-slate-50 p-2 rounded-xl border border-slate-200 items-center w-full md:w-auto">
+            <a href="index.html" class="px-3 py-1.5 rounded font-medium bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 transition">HOME</a>
+            <a href="index_premeeting.html" class="px-3 py-1.5 rounded font-medium bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 transition">DASHBOARD</a>
+            <a href="register_cases.html" class="px-3 py-1.5 rounded font-medium bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 transition">REGISTER</a>
+            <a href="cases.html" class="px-3 py-1.5 rounded font-medium bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 transition">CASES</a>
+            <a href="followup.html" class="px-3 py-1.5 rounded font-medium bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 transition">FOLLOW-UP</a>
+            <a href="upcoming_events.html" class="px-3 py-1.5 rounded font-medium bg-indigo-600 text-white shadow-xs">EVENTS</a>
+        </div>
+    </div>
+
+    <!-- Upcoming Events Content Card -->
+    <div class="bg-white p-5 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+        <div class="pb-3 border-b border-slate-100 flex justify-between items-end flex-wrap gap-2">
+            <div>
+                <h2 class="text-lg font-extrabold text-slate-900 tracking-tight">Upcoming Events & Deadlines</h2>
+                <p class="text-xs text-slate-500 mt-1">Tracks scheduled events and deadlines within a 7-day window (<span class="text-amber-600 font-semibold">soon</span>: next 7 days, <span class="text-red-600 font-semibold">past</span>: last 7 days).</p>
+            </div>
+        </div>
+
+        <!-- Search & Category Filter Controls -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200/60">
+            <div>
+                <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">Search Student / Matric</label>
+                <input type="text" id="search-input" onkeyup="filterEvents(true)" placeholder="Type name or matric no.." class="border border-slate-300 bg-white p-2.5 sm:p-2 rounded-lg text-xs w-full focus:ring-2 focus:ring-indigo-500 focus:outline-hidden">
+            </div>
+            <div>
+                <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">Category</label>
+                <select id="kategori-filter" onchange="filterEvents(true)" class="border border-slate-300 bg-white p-2.5 sm:p-2 rounded-lg text-xs w-full font-medium focus:ring-2 focus:ring-indigo-500 focus:outline-hidden">
+                    <option value="ALL">All Categories</option>
+                    <option value="VIVA">VIVA</option>
+                    <option value="DRP">DRP</option>
+                    <option value="PENANGGUHAN">PENANGGUHAN / TARIK DIRI / BERHENTI</option>
+                    <option value="LAIN-LAIN">LAIN-LAIN</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Desktop Table View -->
+        <div class="hidden md:block overflow-x-auto rounded-xl border border-slate-200">
+            <table class="w-full text-left text-sm">
+                <thead>
+                    <tr class="border-b border-slate-200 text-xs text-slate-400 uppercase tracking-wider bg-slate-50">
+                        <th class="p-3 font-semibold w-16">No.</th>
+                        <th class="p-3 font-semibold">Nama Pelajar / No. Matriks</th>
+                        <th class="p-3 font-semibold">Kategori</th>
+                        <th class="p-3 font-semibold">Target Deadlines / Tarikh Kes</th>
+                        <th class="p-3 font-semibold">Status</th>
+                        <th class="p-3 font-semibold">Remarks</th>
+                    </tr>
+                </thead>
+                <tbody id="events-list-desktop" class="divide-y divide-slate-100 bg-white">
+                    <tr><td colspan="6" class="py-6 text-center text-xs text-slate-400">Loading upcoming events...</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Mobile Card View -->
+        <div id="events-list-mobile" class="block md:hidden space-y-3">
+            <div class="p-6 text-center text-slate-400 text-xs font-medium bg-slate-50 rounded-xl border border-slate-200">
+                Loading upcoming events...
+            </div>
+        </div>
+
+        <!-- Pagination Bar -->
+        <div class="flex flex-col sm:flex-row justify-between items-center gap-3 pt-4 border-t border-slate-100 text-xs">
+            <div id="pagination-info" class="text-slate-500 font-medium">
+                Showing 0 of 0 students
+            </div>
+            <div id="pagination-controls" class="flex items-center gap-1.5 flex-wrap">
+                <!-- Page buttons render dynamically -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Footer -->
+<footer class="max-w-6xl mx-auto w-full text-center py-6 text-xs text-slate-400 border-t border-slate-200/80 mt-8 space-y-1">
+    <p class="font-medium text-slate-500">© 2026 MITRANS Graduate Office (MiGO) - All rights reserved.</p>
+    
+</footer>
+
+<script>
+    //const APPS_SCRIPT_URL = typeof window.APPS_SCRIPT_URL !== 'undefined'
+      //  ? window.APPS_SCRIPT_URL
+        //: "https://script.google.com/macros/s/AKfycbwcRsAeeco8O7hYGJMDL7Mei-5bz1KA2aOaIhH05DrblvQhNDYnxqTrb7P_dS8iFK7H/exec";
+    let db = [];
+    let currentPage = 1;
+    const itemsPerPage = 10;
+    let filteredResults = [];
+
+    function getAuthToken() {
+        return localStorage.getItem('migo_token') || '';
+    }
+
+    function clearAuthSessionAndRedirect() {
+        localStorage.removeItem('migo_token');
+        localStorage.removeItem('migo_logged_in_user');
+        localStorage.removeItem('migo_last_activity');
+        window.location.href = 'login_user.html';
+    }
+
+    async function loadDatabase() {
+        let localCache = JSON.parse(localStorage.getItem('mitrans_db')) || [];
+        if (localCache.length > 0) {
+            db = localCache;
+            filterEvents(true);
+        }
+
+        const token = getAuthToken();
+        if (!token) {
+            clearAuthSessionAndRedirect();
+            return;
+        }
+
+        try {
+            let res = await fetch(`${APPS_SCRIPT_URL}?token=${encodeURIComponent(token)}`);
+            let json = await res.json();
+            if (json.status === "error" && String(json.message || "").toLowerCase().includes("unauthorized")) {
+                clearAuthSessionAndRedirect();
+                return;
+            }
+            if (json.status === "success" && json.db) {
+                let rawCloudDb = json.db;
+                let combined = [...rawCloudDb, ...localCache];
+                let seen = new Set();
+                db = [];
+                for (let rawItem of combined) {
+                    let identifier = (rawItem.name + "|" + rawItem.cat).toLowerCase();
+                    if (!seen.has(identifier)) {
+                        seen.add(identifier);
+                        db.push(rawItem);
+                    }
+                }
+                localStorage.setItem('mitrans_db', JSON.stringify(db));
+                filterEvents(true);
+            }
+        } catch (err) {
+            console.warn("Background cloud sync skipped, using local cache.", err);
+        }
+    }
+
+    window.addEventListener('DOMContentLoaded', loadDatabase);
+
+    function formatDateToMY(rawDateStr) {
+        if (!rawDateStr) return 'Not Set';
+        let cleanStr = rawDateStr.includes('T') ? rawDateStr.split('T')[0] : rawDateStr.substring(0, 10);
+        let parts = cleanStr.split('-');
+        if (parts.length === 3) {
+            return `${parts[2]}/${parts[1]}/${parts[0]}`;
+        }
+        return cleanStr;
+    }
+
+    function formatDayLabel(days) {
+        return `${days} ${days === 1 ? 'day' : 'days'}`;
+    }
+
+    // Evaluates dates:
+    // 'soon' = within the next 7 days (diffDays >= 0 && diffDays <= 7)
+    // 'past' = occurred within the last 7 days (diffDays < 0 && diffDays >= -7)
+    // Dates past by more than 7 days are excluded.
+    function getFilteredDateInfos(stages) {
+        if (!stages) return [];
+        
+        const dateMapping = [
+            { key: 'tViva', label: 'Tarikh VIVA' },
+            { key: 'tDrp', label: 'Tarikh DRP' },
+            { key: 'tMesyuarat', label: 'Tarikh Mesyuarat' },
+            { key: 'date', label: 'Tarikh' },
+            { key: 'approvalDate', label: 'Tarikh Kelulusan Mesyuarat' },
+            { key: 'tJangka', label: 'Tarikh Dokumen Dijangka dari Pemeriksa' },
+            { key: 'tHantaranLuar', label: 'Tarikh Penghantaran Dokumen Pemeriksa Luar' },
+            { key: 'tHantaranDalam', label: 'Tarikh Penghantaran Dokumen Pemeriksa Dalam' },
+            { key: 'tLuar', label: 'Tarikh Lantikan Penyelia Luar' },
+            { key: 'tDalam', label: 'Tarikh Lantikan Penyelia Dalam' },
+            { key: 'tHonorium', label: 'Tarikh Pembayaran Honorium' }
+        ];
+
+        let now = new Date();
+        let results = [];
+
+        dateMapping.forEach(item => {
+            let rawVal = stages[item.key];
+            if (rawVal) {
+                let caseDate = new Date(rawVal);
+                let diffTime = caseDate - now;
+                let diffDays = diffTime / (1000 * 60 * 60 * 24);
+
+                let statusType = null;
+                let statusLabel = null;
+                if (diffDays < 0 && diffDays >= -7) {
+                    statusType = "past";
+                    let pastDays = Math.max(1, Math.round(Math.abs(diffDays)));
+                    statusLabel = `past ${formatDayLabel(pastDays)}`;
+                } else if (diffDays >= 0 && diffDays <= 7) {
+                    statusType = "soon";
+                    let soonDays = Math.max(1, Math.round(diffDays));
+                    statusLabel = `soon ${formatDayLabel(soonDays)}`;
+                }
+
+                if (statusType) {
+                    results.push({
+                        label: item.label,
+                        raw: rawVal,
+                        statusType: statusType,
+                        statusLabel: statusLabel
+                    });
+                }
+            }
+        });
+
+        return results;
+    }
+
+    function renderEvents() {
+        let desktopTbody = document.getElementById('events-list-desktop');
+        let mobileContainer = document.getElementById('events-list-mobile');
+
+        if (!filteredResults || filteredResults.length === 0) {
+            let emptyMsg = '<tr><td colspan="6" class="py-6 text-center text-xs text-slate-400">No events found within the 7-day window (past or upcoming).</td></tr>';
+            let emptyCard = '<div class="p-6 text-center text-slate-400 text-xs font-medium bg-slate-50 rounded-xl border border-slate-200">No events found within the 7-day window (past or upcoming).</div>';
+            desktopTbody.innerHTML = emptyMsg;
+            mobileContainer.innerHTML = emptyCard;
+            renderPagination(0);
+            return;
+        }
+
+        // Slice data for pagination (10 per page)
+        let totalItems = filteredResults.length;
+        let totalPages = Math.ceil(totalItems / itemsPerPage);
+        
+        if (currentPage > totalPages) currentPage = totalPages;
+        if (currentPage < 1) currentPage = 1;
+
+        let startIndex = (currentPage - 1) * itemsPerPage;
+        let endIndex = startIndex + itemsPerPage;
+        let pagedData = filteredResults.slice(startIndex, endIndex);
+
+        // Render Desktop Table Rows
+        desktopTbody.innerHTML = pagedData.map((x, idx) => {
+            let actualIndex = db.indexOf(x);
+            let rowNumber = startIndex + idx + 1;
+            let stages = x.stages || {};
+            let urgentDates = getFilteredDateInfos(stages);
+            
+            let hasPast = urgentDates.some(d => d.statusType === 'past');
+
+            let datesHtml = urgentDates.map(dInfo => {
+                let formattedDate = formatDateToMY(dInfo.raw);
+                let dateColorClass = dInfo.statusType === 'past' ? "text-red-600 font-bold" : "text-amber-600 font-bold";
+
+                return `
+                    <div class="mb-1.5 last:mb-0">
+                        <span class="text-[10px] font-semibold text-slate-400 block uppercase">${dInfo.label}</span>
+                        <span class="${dateColorClass}">${formattedDate}</span>
+                    </div>
+                `;
+            }).join('');
+
+            let statusesHtml = urgentDates.map(dInfo => {
+                let badgeStyle = dInfo.statusType === 'past' 
+                    ? "bg-red-50 text-red-600 border-red-200" 
+                    : "bg-amber-50 text-amber-700 border-amber-200";
+
+                return `
+                    <div class="mb-1.5 last:mb-0">
+                        <span class="text-[10px] font-bold border px-2 py-0.5 rounded-md uppercase inline-block ${badgeStyle}">${dInfo.statusLabel}</span>
+                    </div>
+                `;
+            }).join('');
+
+            let rowHighlight = hasPast ? "bg-red-50/30" : "bg-amber-50/30";
+
+            return `
+                <tr onclick="window.location.href='view_cases.html?index=${actualIndex}'" class="hover:bg-slate-50 transition cursor-pointer ${rowHighlight}">
+                    <td class="p-3 text-xs font-semibold text-slate-500">${rowNumber}.</td>
+                    <td class="p-3">
+                        <span class="font-medium text-slate-900">${x.name || 'Unnamed'}</span><br>
+                        <span class="text-xs text-slate-400 font-mono">${x.matric || x.id || 'No ID'}</span>
+                    </td>
+                    <td class="p-3 text-xs text-slate-600">${x.cat || 'General'}</td>
+                    <td class="p-3 text-xs">${datesHtml}</td>
+                    <td class="p-3 text-xs">${statusesHtml}</td>
+                    <td class="p-3 text-xs text-slate-600">${x.comments || 'No remarks'}</td>
+                </tr>
+            `;
+        }).join('');
+
+        // Render Mobile Cards View
+        mobileContainer.innerHTML = pagedData.map((x, idx) => {
+            let actualIndex = db.indexOf(x);
+            let rowNumber = startIndex + idx + 1;
+            let stages = x.stages || {};
+            let urgentDates = getFilteredDateInfos(stages);
+            
+            let hasPast = urgentDates.some(d => d.statusType === 'past');
+
+            let datesMobileHtml = urgentDates.map(dInfo => {
+                let formattedDate = formatDateToMY(dInfo.raw);
+                let dateColorClass = dInfo.statusType === 'past' ? "text-red-600 font-bold" : "text-amber-600 font-bold";
+                let badgeStyle = dInfo.statusType === 'past' 
+                    ? "bg-red-50 text-red-600 border-red-200" 
+                    : "bg-amber-50 text-amber-700 border-amber-200";
+
+                return `
+                    <div class="bg-white p-2 rounded-lg border border-slate-200/80 flex justify-between items-center">
+                        <div>
+                            <span class="text-slate-400 text-[10px] font-semibold uppercase block">${dInfo.label}</span>
+                            <span class="${dateColorClass}">${formattedDate}</span>
+                        </div>
+                        <span class="text-[10px] font-bold border px-2 py-0.5 rounded-md uppercase ${badgeStyle}">${dInfo.statusLabel}</span>
+                    </div>
+                `;
+            }).join('');
+
+            let cardHighlight = hasPast ? "bg-red-50/30 border-red-200" : "bg-amber-50/30 border-amber-200";
+
+            return `
+                <div onclick="window.location.href='view_cases.html?index=${actualIndex}'" class="${cardHighlight} p-4 rounded-xl border space-y-2.5 cursor-pointer hover:shadow-sm transition">
+                    <div class="flex justify-between items-start gap-2">
+                        <div>
+                            <h3 class="font-bold text-slate-800 text-sm leading-snug"><span class="text-slate-400 font-semibold mr-1">${rowNumber}.</span>${x.name || 'Unnamed'}</h3>
+                            <p class="text-xs font-mono text-slate-500 ml-4">${x.matric || x.id || 'No ID'}</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-2 rounded-lg border border-slate-200/80 mb-2 text-xs">
+                        <span class="text-slate-400 text-[10px] font-semibold uppercase block">Kategori</span>
+                        <span class="font-medium text-slate-700">${x.cat || 'General'}</span>
+                    </div>
+
+                    <div class="space-y-2 text-xs">
+                        ${datesMobileHtml}
+                    </div>
+
+                    <div class="bg-white p-2.5 rounded-lg border border-slate-200/80 text-xs">
+                        <span class="text-slate-400 text-[10px] font-semibold uppercase block mb-0.5">Remarks</span>
+                        <p class="text-slate-700">${x.comments || 'No remarks'}</p>
+                    </div>
+                </div>
+            `;
+        }).join('');
+
+        renderPagination(totalItems);
+    }
+
+    function renderPagination(totalItems) {
+        let infoEl = document.getElementById('pagination-info');
+        let controlsEl = document.getElementById('pagination-controls');
+
+        if (totalItems === 0) {
+            infoEl.textContent = 'Showing 0 of 0 students';
+            controlsEl.innerHTML = '';
+            return;
+        }
+
+        let totalPages = Math.ceil(totalItems / itemsPerPage);
+        let startCount = (currentPage - 1) * itemsPerPage + 1;
+        let endCount = Math.min(currentPage * itemsPerPage, totalItems);
+
+        infoEl.textContent = `Showing ${startCount}-${endCount} of ${totalItems} students`;
+
+        let btnsHtml = '';
+
+        // Previous Button
+        btnsHtml += `
+            <button onclick="changePage(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''} 
+                class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white font-semibold text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer">
+                Prev
+            </button>
+        `;
+
+        // Page Number Buttons
+        for (let i = 1; i <= totalPages; i++) {
+            let activeStyle = i === currentPage 
+                ? "bg-indigo-600 text-white font-bold border-indigo-600" 
+                : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50 font-medium";
+
+            btnsHtml += `
+                <button onclick="changePage(${i})" class="px-3 py-1 rounded-lg border ${activeStyle} transition cursor-pointer">
+                    ${i}
+                </button>
+            `;
+        }
+
+        // Next Button
+        btnsHtml += `
+            <button onclick="changePage(${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''} 
+                class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white font-semibold text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition cursor-pointer">
+                Next
+            </button>
+        `;
+
+        controlsEl.innerHTML = btnsHtml;
+    }
+
+    function changePage(newPage) {
+        currentPage = newPage;
+        renderEvents();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function filterEvents(resetPage = false) {
+        if (resetPage) currentPage = 1;
+
+        const searchValue = String(document.getElementById('search-input').value || '').toLowerCase().trim();
+        const catValue = document.getElementById('kategori-filter').value;
+
+        // Process ALL cases regardless of status (Incomplete, Ready, etc.)
+        filteredResults = db.filter(item => {
+            const studentName = String(item.name || '').toLowerCase().trim();
+            const matricNumber = String(item.matric || item.id || '').toLowerCase().trim();
+
+            const matchesSearch = studentName.includes(searchValue) || matricNumber.includes(searchValue);
+
+            const itemCatUpper = String(item.cat || '').toUpperCase().trim();
+            let matchesCat = true;
+
+            if (catValue !== 'ALL') {
+                if (catValue === 'PENANGGUHAN') {
+                    matchesCat = itemCatUpper.includes('PENANGGUHAN') || 
+                                 itemCatUpper.includes('TARIK DIRI') || 
+                                 itemCatUpper.includes('BERHENTI');
+                } else {
+                    matchesCat = itemCatUpper === catValue;
+                }
+            }
+
+            // Must match search & category AND have at least one valid date within window
+            let relevantDates = getFilteredDateInfos(item.stages);
+            return matchesSearch && matchesCat && relevantDates.length > 0;
+        });
+
+        renderEvents();
+    }
+</script>
+</body>
+</html>

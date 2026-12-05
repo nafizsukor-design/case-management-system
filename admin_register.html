@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-slate-50 text-slate-800">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register New Admin - Admin Management System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = { theme: { extend: { fontFamily: { sans: ['Inter', 'sans-serif'] } } } }
+    </script>
+    <style>
+        html { zoom: 85%; }
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        .header-purple-accent { box-shadow: 0 4px 20px -2px rgba(124, 58, 237, 0.08); }
+    </style>
+    <!-- Include Auth Guard Script -->
+    <script src="auth-guard.js"></script>
+</head>
+<body class="min-h-full font-sans bg-slate-50 text-slate-800 antialiased selection:bg-purple-600 selection:text-white flex flex-col">
+
+    <!-- Header Banner -->
+    <header class="bg-[#0B2545] text-white shadow-md sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5 sm:gap-3">
+            
+            <!-- Logo & Brand Title -->
+            <div class="flex items-center space-x-2.5 sm:space-x-3 min-w-0">
+                <img id="migo-header-logo" 
+                     src="mitranslogo.png" 
+                     alt="MITRANS Logo" 
+                     onerror="this.onerror=null; this.src='https://placehold.co/180x60/0C2B47/FACC15?text=MITRANS';"
+                     class="max-h-[32px] sm:max-h-[40px] w-auto object-contain shrink-0" />
+                <div class="min-w-0">
+                    <h1 class="text-sm sm:text-lg font-bold tracking-tight text-white leading-tight truncate">
+                        MITRANS Graduate Office (MiGO)
+                    </h1>
+                    <p class="text-[10px] sm:text-[11px] text-purple-200 font-medium truncate">Admin Management System</p>
+                </div>
+            </div>
+            
+            <!-- Navigation Action -->
+            <div class="flex items-center gap-2 shrink-0 ml-auto sm:ml-0">
+                <button onclick="window.location.href='index.html'" class="bg-purple-900/60 hover:bg-purple-800 text-white text-[10px] sm:text-[11px] font-bold px-3 py-1.5 rounded-full border border-purple-700/60 transition flex items-center gap-1.5 shadow-sm">
+                    <i class="fa-solid fa-house text-[10px]"></i>
+                    <span>Home</span>
+                </button>
+            </div>
+
+        </div>
+    </header>
+
+    <div class="max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 space-y-6 flex-1">
+        <!-- Header Section -->
+        <div class="bg-white rounded-3xl p-6 sm:p-8 header-purple-accent border-b-2 border-purple-100 border-x border-t border-slate-200/80 relative overflow-hidden space-y-4">
+            <div>
+                <button onclick="window.location.href='admin_list.html'" class="inline-flex items-center gap-2 bg-purple-50 hover:bg-purple-100 text-purple-700 text-xs font-bold px-3.5 py-2 rounded-xl border border-purple-200 transition active:scale-95 group">
+                    <i class="fa-solid fa-arrow-left text-xs transition-transform group-hover:-translate-x-1"></i>
+                    <span>Back to Admin List</span>
+                </button>
+            </div>
+
+            <div class="flex items-center gap-4 relative z-10">
+                <div class="w-12 h-12 rounded-2xl bg-purple-50 border border-purple-200 flex items-center justify-center text-purple-600 text-xl shadow-xs shrink-0">
+                    <i class="fa-solid fa-user-plus"></i>
+                </div>
+                <div>
+                    <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-slate-900">Register New Administrator</h1>
+                    <p class="text-xs sm:text-sm text-slate-500 font-medium mt-0.5">Add new administrator credentials to the system and synchronize with the Users spreadsheet.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Registration Form Card -->
+        <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200 space-y-6">
+            <form id="register-form" onsubmit="handleRegister(event)" class="space-y-6">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                    <!-- Full Name -->
+                    <div class="sm:col-span-2">
+                        <label for="fullname" class="block text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-2">Full Name <span class="text-rose-500">*</span></label>
+                        <div class="relative">
+                            <i class="fa-solid fa-user absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                            <input type="text" id="fullname" required placeholder="e.g. Dr. Ahmad bin Abdullah" 
+                                class="w-full bg-slate-50 border border-slate-200 rounded-2xl pl-10 pr-4 py-3 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-purple-600 focus:bg-white focus:ring-2 focus:ring-purple-500/20 transition font-medium">
+                        </div>
+                    </div>
+
+                    <!-- Staff ID -->
+                    <div>
+                        <label for="staffid" class="block text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-2">Staff ID <span class="text-rose-500">*</span></label>
+                        <div class="relative">
+                            <i class="fa-solid fa-id-card absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                            <input type="text" id="staffid" required placeholder="e.g. STF10234" 
+                                class="w-full bg-slate-50 border border-slate-200 rounded-2xl pl-10 pr-4 py-3 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-purple-600 focus:bg-white focus:ring-2 focus:ring-purple-500/20 transition font-medium">
+                        </div>
+                    </div>
+
+                    <!-- Email -->
+                    <div>
+                        <label for="email" class="block text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-2">Staff Email <span class="text-rose-500">*</span></label>
+                        <div class="relative">
+                            <i class="fa-solid fa-envelope absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                            <input type="email" id="email" required placeholder="e.g. ahmad@uitm.edu.my" 
+                                class="w-full bg-slate-50 border border-slate-200 rounded-2xl pl-10 pr-4 py-3 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-purple-600 focus:bg-white focus:ring-2 focus:ring-purple-500/20 transition font-medium">
+                        </div>
+                    </div>
+
+                    <!-- Password -->
+                    <div>
+                        <label for="password" class="block text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-2">Password <span class="text-rose-500">*</span></label>
+                        <div class="relative">
+                            <i class="fa-solid fa-lock absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                            <input type="password" id="password" required placeholder="••••••••" 
+                                class="w-full bg-slate-50 border border-slate-200 rounded-2xl pl-10 pr-10 py-3 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-purple-600 focus:bg-white focus:ring-2 focus:ring-purple-500/20 transition font-medium">
+                            <button type="button" onclick="togglePassword('password', 'toggle-pwd-icon')" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1">
+                                <i id="toggle-pwd-icon" class="fa-solid fa-eye text-sm"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Confirm Password -->
+                    <div>
+                        <label for="confirm-password" class="block text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-2">Confirm Password <span class="text-rose-500">*</span></label>
+                        <div class="relative">
+                            <i class="fa-solid fa-shield-halved absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                            <input type="password" id="confirm-password" required placeholder="••••••••" 
+                                class="w-full bg-slate-50 border border-slate-200 rounded-2xl pl-10 pr-10 py-3 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-purple-600 focus:bg-white focus:ring-2 focus:ring-purple-500/20 transition font-medium">
+                            <button type="button" onclick="togglePassword('confirm-password', 'toggle-cpwd-icon')" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1">
+                                <i id="toggle-cpwd-icon" class="fa-solid fa-eye text-sm"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Form Actions -->
+                <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
+                    <button type="button" onclick="window.location.href='admin_list.html'" class="px-6 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-2xl border transition">Cancel</button>
+                    <button type="submit" id="submit-btn" class="px-8 py-3 bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs rounded-2xl shadow-md shadow-purple-600/20 transition flex items-center gap-2 border border-purple-500/30">
+                        <i class="fa-solid fa-user-check"></i>
+                        <span>Register Administrator</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 bg-slate-900 text-white px-5 py-3.5 rounded-2xl shadow-2xl flex items-center gap-3 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400 text-base"></i>
+        <span id="toast-msg" class="text-xs font-semibold">Notification</span>
+    </div>
+
+    <!-- Footer -->
+    <footer class="max-w-6xl mx-auto w-full text-center py-6 text-xs text-slate-400 border-t border-slate-200/80 mt-8 space-y-1">
+        <p class="font-medium text-slate-500">© 2026 MITRANS Graduate Office (MiGO) - All rights reserved.</p>
+    </footer>
+
+    <script>
+        const STORAGE_KEY = 'mitrans_users_db';
+
+        function getAuthToken() {
+            return localStorage.getItem('migo_token') || '';
+        }
+
+        function clearAuthSessionAndRedirect() {
+            localStorage.removeItem('migo_token');
+            localStorage.removeItem('migo_logged_in_user');
+            localStorage.removeItem('migo_last_activity');
+            window.location.href = 'login_user.html';
+        }
+
+        // Enforce Admin Guard on Load
+        window.addEventListener('DOMContentLoaded', async () => {
+            await enforceAdminGuard();
+        });
+
+        function togglePassword(inputId, iconId) {
+            const input = document.getElementById(inputId);
+            const icon = document.getElementById(iconId);
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.className = 'fa-solid fa-eye-slash text-sm text-purple-600';
+            } else {
+                input.type = 'password';
+                icon.className = 'fa-solid fa-eye text-sm text-slate-400';
+            }
+        }
+
+        function showToast(message, isError = false) {
+            const toast = document.getElementById('toast');
+            const icon = document.getElementById('toast-icon');
+            const msg = document.getElementById('toast-msg');
+
+            msg.innerText = message;
+            if (isError) {
+                icon.className = 'fa-solid fa-triangle-exclamation text-rose-400 text-base';
+            } else {
+                icon.className = 'fa-solid fa-circle-check text-emerald-400 text-base';
+            }
+
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        async function handleRegister(e) {
+            e.preventDefault();
+
+            const fullname = document.getElementById('fullname').value.trim();
+            const staffid = document.getElementById('staffid').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirm-password').value;
+
+            if (password !== confirmPassword) {
+                showToast("Passwords do not match!", true);
+                return;
+            }
+
+            const token = getAuthToken();
+            if (!token) {
+                clearAuthSessionAndRedirect();
+                return;
+            }
+
+            const submitBtn = document.getElementById('submit-btn');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i><span>Registering...</span>`;
+
+            const now = new Date();
+            const formattedDate = `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+
+            // Keys 'name' and 'staffId' are mapped here to match Auth.gs perfectly
+            const newAdmin = {
+                action: "registerUser",
+                token: token,
+                name: fullname,
+                staffId: staffid,
+                email: email,
+                password: password,
+                timestamp: formattedDate
+            };
+
+            // Local cache update
+            let localCache = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+            
+            if (localCache.some(a => String(a.staffid).toLowerCase() === staffid.toLowerCase())) {
+                showToast("Staff ID already registered!", true);
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = `<i class="fa-solid fa-user-check"></i><span>Register Administrator</span>`;
+                return;
+            }
+
+            localCache.unshift({
+                id: staffid,
+                fullname: fullname,
+                staffid: staffid,
+                email: email,
+                password: password, // Note: Auth.gs hashes it on server side
+                createdAt: formattedDate
+            });
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(localCache));
+
+            // Remote sync to Google Sheets via doPost -> Auth.gs
+            try {
+                await fetch(APPS_SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(newAdmin)
+                });
+                showToast("Admin registered successfully!");
+            } catch (err) {
+                console.warn("Backend sync failed, saved to local cache.", err);
+                showToast("Saved to local storage (offline mode).");
+            }
+
+            setTimeout(() => {
+                window.location.href = 'admin_list.html';
+            }, 1200);
+        }
+    </script>
+</body>
+</html>

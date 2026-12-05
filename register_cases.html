@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register Case - MITRANS</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+    <!-- Auth Guard Script -->
+    <script src="auth-guard.js"></script>
+    <script>
+        enforceAuthGuard();
+    </script>
+</head>
+<body class="bg-slate-100 text-slate-800 p-4 sm:p-6 font-sans antialiased">
+<div class="max-w-6xl mx-auto space-y-6">
+    
+    <!-- Responsive Professional Header Layout -->
+    <div class="bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col lg:flex-row justify-between items-center gap-4">
+        <!-- Logo & Office Title Area -->
+        <div class="flex flex-col sm:flex-row items-center sm:items-center text-center sm:text-left gap-3 sm:gap-4 w-full lg:w-auto">
+            <div class="w-44 sm:w-52 h-14 sm:h-16 flex items-center justify-center shrink-0 overflow-hidden">
+                <img src="logo.png" alt="MITRANS Logo" class="max-h-14 sm:max-h-16 max-w-full object-contain">
+            </div>
+            <div class="sm:border-l sm:border-slate-200 sm:pl-4 pt-1 sm:pt-0 border-t sm:border-t-0 border-slate-100 w-full sm:w-auto">
+                <h1 class="text-xs sm:text-sm font-extrabold text-slate-900 tracking-tight uppercase leading-snug">
+                    MITRANS Graduate Office (MiGO)
+                </h1>
+                <p class="text-[11px] font-bold text-indigo-600 tracking-wider uppercase mt-0.5">
+                    Pre-Meeting System
+                </p>
+            </div>
+        </div>
+        
+        <!-- Navigation Button Area -->
+        <div class="flex flex-wrap justify-center gap-1.5 text-xs bg-slate-50 p-2 rounded-xl border border-slate-200 items-center w-full md:w-auto">
+            <a href="index.html" class="px-3 py-1.5 rounded font-medium bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 transition">HOME</a>
+            <a href="index_premeeting.html" class="px-3 py-1.5 rounded font-medium bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 transition">DASHBOARD</a>
+            <a href="register_cases.html" class="px-3 py-1.5 rounded font-medium bg-indigo-600 text-white shadow-xs">REGISTER</a>
+            <a href="cases.html" class="px-3 py-1.5 rounded font-medium bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 transition">CASES</a>
+            <a href="followup.html" class="px-3 py-1.5 rounded font-medium bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 transition">FOLLOW-UP</a>
+            <a href="upcoming_events.html" class="px-3 py-1.5 rounded font-medium bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 transition">EVENTS</a>
+        </div>
+    </div>
+
+    <!-- Main Registration Card -->
+    <div class="bg-white p-5 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+        <div class="pb-4 border-b border-slate-100">
+            <h2 class="text-lg font-extrabold text-slate-900 tracking-tight">REGISTER NEW STUDENT CASE</h2>
+            <p class="text-xs text-slate-500 mt-1">Fill in student particulars, select case category, upload required documents, and register.</p>
+        </div>
+
+        <!-- Student Basic Details -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 bg-slate-50/70 p-4 rounded-xl border border-slate-200/60">
+            <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Pelajar</label>
+                <input type="text" id="reg-name" placeholder="Enter student full name" class="border border-slate-300 bg-white p-2.5 rounded-lg text-sm w-full focus:ring-2 focus:ring-indigo-500 focus:outline-hidden">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Nombor Matriks</label>
+                <input type="text" id="reg-matric" placeholder="e.g. 2024123456" class="border border-slate-300 bg-white p-2.5 rounded-lg text-sm w-full focus:ring-2 focus:ring-indigo-500 focus:outline-hidden">
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Kategori Kes</label>
+                <select id="reg-cat" onchange="renderKategoriFields()" class="border border-slate-300 bg-white p-2.5 rounded-lg text-sm w-full font-medium focus:ring-2 focus:ring-indigo-500 focus:outline-hidden">
+                    <option value="VIVA">VIVA</option>
+                    <option value="DRP">DRP</option>
+                    <option value="PENANGGUHAN/TARIK DIRI/BERHENTI">PENANGGUHAN / TARIK DIRI / BERHENTI</option>
+                    <option value="LAIN-LAIN">LAIN-LAIN</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Dynamic Kategori Specific Fields Container -->
+        <div id="dynamic-fields-container" class="space-y-4"></div>
+
+        <!-- Remarks -->
+        <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Remarks (Optional)</label>
+            <textarea id="reg-comments" class="border border-slate-300 bg-white p-3 rounded-xl text-sm w-full focus:ring-2 focus:ring-indigo-500 focus:outline-hidden" rows="2" placeholder="Add remarks if necessary..."></textarea>
+        </div>
+
+        <!-- Submit Action -->
+        <div class="flex justify-end pt-4 border-t border-slate-100">
+            <button id="submit-btn" onclick="registerCase()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-2.5 rounded-xl text-xs font-semibold transition shadow-sm hover:shadow-md cursor-pointer">Register Case</button>
+        </div>
+    </div>
+</div>
+
+<!-- Footer -->
+<footer class="max-w-6xl mx-auto w-full text-center py-6 text-xs text-slate-400 border-t border-slate-200/80 mt-8 space-y-1">
+    <p class="font-medium text-slate-500">© 2026 MITRANS Graduate Office (MiGO) - All rights reserved.</p>
+    
+</footer>
+
+<script>
+    //const APPS_SCRIPT_URL = typeof window.APPS_SCRIPT_URL !== 'undefined'
+       // ? window.APPS_SCRIPT_URL
+      //  : "https://script.google.com/macros/s/AKfycbwcRsAeeco8O7hYGJMDL7Mei-5bz1KA2aOaIhH05DrblvQhNDYnxqTrb7P_dS8iFK7H/exec";
+    let db = [];
+
+    function getAuthToken() {
+        return localStorage.getItem('migo_token') || '';
+    }
+
+    function clearAuthSessionAndRedirect() {
+        localStorage.removeItem('migo_token');
+        localStorage.removeItem('migo_logged_in_user');
+        localStorage.removeItem('migo_last_activity');
+        window.location.href = 'login_user.html';
+    }
+
+    function toggleStage(panelId) {
+        let panel = document.getElementById(panelId);
+        let icon = document.getElementById('icon-' + panelId);
+        if (panel && icon) {
+            let isHidden = panel.classList.toggle('hidden');
+            icon.textContent = isHidden ? '▼' : '▲';
+        }
+    }
+
+    function setupFilePreview(inputId, listId) {
+        let fileInput = document.getElementById(inputId);
+        let listContainer = document.getElementById(listId);
+        if (fileInput && listContainer) {
+            fileInput.addEventListener('change', function() {
+                updateFilePreviewList(fileInput, listContainer);
+            });
+        }
+    }
+
+    function updateFilePreviewList(fileInput, listContainer) {
+        listContainer.innerHTML = '';
+        if (fileInput.files && fileInput.files.length > 0) {
+            let ul = document.createElement('ul');
+            ul.className = 'mt-1.5 space-y-1 text-xs text-slate-600 font-medium bg-white p-2 rounded-lg border border-slate-200';
+            
+            Array.from(fileInput.files).forEach((file, index) => {
+                let li = document.createElement('li');
+                li.className = 'flex items-center justify-between gap-1.5 truncate';
+                
+                let fileInfo = document.createElement('div');
+                fileInfo.className = 'flex items-center gap-1.5 truncate';
+                fileInfo.innerHTML = `<span class="text-indigo-600">📄</span> <span class="truncate">${file.name}</span>`;
+                
+                let removeBtn = document.createElement('button');
+                removeBtn.type = 'button';
+                removeBtn.className = 'text-rose-500 hover:text-rose-700 font-bold px-1.5 py-0.5 text-xs rounded transition cursor-pointer';
+                removeBtn.innerHTML = '×';
+                removeBtn.title = 'Remove file';
+                removeBtn.onclick = function() {
+                    let dt = new DataTransfer();
+                    let { files } = fileInput;
+                    for (let i = 0; i < files.length; i++) {
+                        if (i !== index) {
+                            dt.items.add(files[i]);
+                        }
+                    }
+                    fileInput.files = dt.files;
+                    updateFilePreviewList(fileInput, listContainer);
+                };
+
+                li.appendChild(fileInfo);
+                li.appendChild(removeBtn);
+                ul.appendChild(li);
+            });
+            listContainer.appendChild(ul);
+        }
+    }
+
+    async function loadLocalDatabase() {
+        let localCache = JSON.parse(localStorage.getItem('mitrans_db')) || [];
+        if (localCache.length > 0) {
+            db = localCache;
+        }
+
+        const token = getAuthToken();
+        if (!token) {
+            clearAuthSessionAndRedirect();
+            return;
+        }
+
+        try {
+            let res = await fetch(`${APPS_SCRIPT_URL}?token=${encodeURIComponent(token)}`);
+            let json = await res.json();
+            if (json.status === "error" && String(json.message || "").toLowerCase().includes("unauthorized")) {
+                clearAuthSessionAndRedirect();
+                return;
+            }
+            if (json.status === "success" && json.db) {
+                let rawCloudDb = json.db;
+                let combined = [...rawCloudDb, ...localCache];
+                let seen = new Set();
+                db = [];
+                for (let rawItem of combined) {
+                    let identifier = (rawItem.name + "|" + rawItem.cat).toLowerCase();
+                    if (!seen.has(identifier)) {
+                        seen.add(identifier);
+                        db.push(rawItem);
+                    }
+                }
+                localStorage.setItem('mitrans_db', JSON.stringify(db));
+            }
+        } catch (err) {
+            console.warn("Background cloud sync skipped, using local cache.", err);
+        }
+    }
+
+    function renderKategoriFields() {
+        let cat = document.getElementById('reg-cat').value;
+        let container = document.getElementById('dynamic-fields-container');
+
+        if (cat === 'VIVA') {
+            container.innerHTML = `
+                <!-- Stage 1: Initial VIVA Details -->
+                <div class="bg-indigo-50/50 border border-indigo-100 p-4 rounded-xl space-y-4">
+                    <h3 class="font-bold text-xs text-indigo-800 uppercase tracking-wider">1. Initial VIVA Details</h3>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Interview Form (PDF)</label>
+                        <input type="file" id="f-VIVA-doc" accept=".pdf" multiple class="block w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-100 file:text-indigo-700 hover:file:bg-indigo-200">
+                        <div id="list-f-VIVA-doc"></div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                        <div><label class="block text-xs font-semibold text-slate-600 mb-1">Tarikh Mesyuarat</label><input type="date" id="tMesyuarat" class="border border-slate-300 bg-white p-2 rounded-lg text-xs w-full"></div>
+                        <div><label class="block text-xs font-semibold text-slate-600 mb-1">Tarikh Lantikan Penyelia Luar</label><input type="date" id="tLuar" class="border border-slate-300 bg-white p-2 rounded-lg text-xs w-full"></div>
+                        <div><label class="block text-xs font-semibold text-slate-600 mb-1">Tarikh Lantikan Penyelia Dalam</label><input type="date" id="tDalam" class="border border-slate-300 bg-white p-2 rounded-lg text-xs w-full"></div>
+                    </div>
+                </div>
+
+                <!-- Stage 2: Case Details If Passed -->
+                <div class="border border-slate-200 rounded-xl overflow-hidden bg-slate-50">
+                    <button type="button" onclick="toggleStage('stage-2-panel')" class="w-full p-3.5 text-left font-bold text-xs text-slate-700 uppercase tracking-wider bg-slate-100 hover:bg-slate-200 flex justify-between items-center transition cursor-pointer">
+                        <span>2. Case Details If Passed</span><span id="icon-stage-2-panel" class="text-slate-400 font-bold">▼</span>
+                    </button>
+                    <div id="stage-2-panel" class="p-4 space-y-4 hidden border-t border-slate-200 bg-white">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Tarikh Penghantaran Dokumen Pemeriksa Luar</label><input type="date" id="tHantaranLuar" class="border border-slate-300 bg-white p-2 rounded-lg text-xs w-full"></div>
+                            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Tarikh Penghantaran Dokumen Pemeriksa Dalam</label><input type="date" id="tHantaranDalam" class="border border-slate-300 bg-white p-2 rounded-lg text-xs w-full"></div>
+                            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Tarikh Dokumen Dijangka dari Pemeriksa</label><input type="date" id="tJangka" class="border border-slate-300 bg-white p-2 rounded-lg text-xs w-full"></div>
+                            <div><label class="block text-xs font-semibold text-slate-600 mb-1">Tarikh VIVA</label><input type="date" id="tViva" class="border border-slate-300 bg-white p-2 rounded-lg text-xs w-full"></div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Surat Lantikan & Jemputan (PDF)</label>
+                            <input type="file" id="f-surat-jemputan" accept=".pdf" multiple class="block w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-100 file:text-indigo-700 hover:file:bg-indigo-200">
+                            <div id="list-f-surat-jemputan"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stage 3: Case Details After -->
+                <div class="border border-slate-200 rounded-xl overflow-hidden bg-slate-50">
+                    <button type="button" onclick="toggleStage('stage-3-panel')" class="w-full p-3.5 text-left font-bold text-xs text-slate-700 uppercase tracking-wider bg-slate-100 hover:bg-slate-200 flex justify-between items-center transition cursor-pointer">
+                        <span>3. Case Details After</span><span id="icon-stage-3-panel" class="text-slate-400 font-bold">▼</span>
+                    </button>
+                    <div id="stage-3-panel" class="p-4 space-y-4 hidden border-t border-slate-200 bg-white">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Surat Keputusan VIVA (PDF)</label>
+                            <input type="file" id="f-surat-keputusan" accept=".pdf" multiple class="block w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-100 file:text-indigo-700 hover:file:bg-indigo-200">
+                            <div id="list-f-surat-keputusan"></div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Tarikh Pembayaran Honorium</label>
+                            <input type="date" id="tHonorium" class="border border-slate-300 bg-white p-2 rounded-lg text-xs w-full">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Surat Penilai Dalam (PDF)</label>
+                            <input type="file" id="f-penilai-dalam" accept=".pdf" multiple class="block w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-100 file:text-indigo-700 hover:file:bg-indigo-200">
+                            <div id="list-f-penilai-dalam"></div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Surat Penilai Luar (PDF)</label>
+                            <input type="file" id="f-penilai-luar" accept=".pdf" multiple class="block w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-100 file:text-indigo-700 hover:file:bg-indigo-200">
+                            <div id="list-f-penilai-luar"></div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-1">Surat Pencatat Minit (PDF)</label>
+                            <input type="file" id="f-pencatat" accept=".pdf" multiple class="block w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-100 file:text-indigo-700 hover:file:bg-indigo-200">
+                            <div id="list-f-pencatat"></div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            setupFilePreview('f-VIVA-doc', 'list-f-VIVA-doc');
+            setupFilePreview('f-surat-jemputan', 'list-f-surat-jemputan');
+            setupFilePreview('f-surat-keputusan', 'list-f-surat-keputusan');
+            setupFilePreview('f-penilai-dalam', 'list-f-penilai-dalam');
+            setupFilePreview('f-penilai-luar', 'list-f-penilai-luar');
+            setupFilePreview('f-pencatat', 'list-f-pencatat');
+        } else if (cat === 'DRP') {
+            container.innerHTML = `
+                <div class="bg-slate-50 border border-slate-200 p-4 rounded-xl space-y-4">
+                    <h3 class="font-bold text-xs text-slate-700 uppercase tracking-wider">DRP Details</h3>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Tarikh DRP</label>
+                        <input type="date" id="tDrp" class="border border-slate-300 bg-white p-2 rounded-lg text-xs w-full">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Dokumen Keputusan DRP (PDF)</label>
+                        <input type="file" id="f-drp-doc" accept=".pdf" multiple class="block w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-100 file:text-indigo-700 hover:file:bg-indigo-200">
+                        <div id="list-f-drp-doc"></div>
+                    </div>
+                </div>
+            `;
+            setupFilePreview('f-drp-doc', 'list-f-drp-doc');
+        } else if (cat === 'PENANGGUHAN/TARIK DIRI/BERHENTI') {
+            container.innerHTML = `
+                <div class="bg-slate-50 border border-slate-200 p-4 rounded-xl space-y-4">
+                    <h3 class="font-bold text-xs text-slate-700 uppercase tracking-wider">Penangguhan / Tarik Diri / Berhenti Details</h3>
+                    
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Select Sub-Kategori</label>
+                        <select id="reg-subcat" class="border border-slate-300 bg-white p-2.5 rounded-lg text-xs w-full font-medium focus:ring-2 focus:ring-indigo-500 focus:outline-hidden">
+                            <option value="PENANGGUHAN">PENANGGUHAN</option>
+                            <option value="TARIK DIRI">TARIK DIRI</option>
+                            <option value="BERHENTI">BERHENTI</option>
+                        </select>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Tarikh</label>
+                            <input type="date" id="date" class="border border-slate-300 bg-white p-2 rounded-lg text-xs w-full">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Tarikh Kelulusan Mesyuarat</label>
+                            <input type="date" id="approvalDate" class="border border-slate-300 bg-white p-2 rounded-lg text-xs w-full">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Mesyuarat</label>
+                        <input type="text" id="meetingName" class="border border-slate-300 bg-white p-2 rounded-lg text-xs w-full" placeholder="e.g. Jawatankuasa Akademik">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Upload Borang (PDF)</label>
+                        <input type="file" id="f-borang-doc" accept=".pdf" multiple class="block w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-100 file:text-indigo-700 hover:file:bg-indigo-200">
+                        <div id="list-f-borang-doc"></div>
+                    </div>
+                </div>
+            `;
+            setupFilePreview('f-borang-doc', 'list-f-borang-doc');
+        } else {
+            container.innerHTML = `
+                <div class="bg-slate-50 border border-slate-200 p-4 rounded-xl space-y-4">
+                    <h3 class="font-bold text-xs text-slate-700 uppercase tracking-wider">Lain-Lain Details</h3>
+                    
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Kes</label>
+                        <input type="text" id="namaCase" class="border border-slate-300 bg-white p-2.5 rounded-lg text-xs w-full focus:ring-2 focus:ring-indigo-500 focus:outline-hidden" placeholder="Enter case title / description">
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Tarikh</label>
+                            <input type="date" id="date" class="border border-slate-300 bg-white p-2 rounded-lg text-xs w-full">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Tarikh Kelulusan Mesyuarat</label>
+                            <input type="date" id="approvalDate" class="border border-slate-300 bg-white p-2 rounded-lg text-xs w-full">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Mesyuarat</label>
+                        <input type="text" id="meetingName" class="border border-slate-300 bg-white p-2 rounded-lg text-xs w-full" placeholder="e.g. Jawatankuasa Akademik">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Upload Borang (PDF)</label>
+                        <input type="file" id="f-borang-doc" accept=".pdf" multiple class="block w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-100 file:text-indigo-700 hover:file:bg-indigo-200">
+                        <div id="list-f-borang-doc"></div>
+                    </div>
+                </div>
+            `;
+            setupFilePreview('f-borang-doc', 'list-f-borang-doc');
+        }
+    }
+
+    async function uploadFile(file) {
+        return new Promise((resolve, reject) => {
+            let reader = new FileReader();
+            reader.onload = async function(e) {
+                const token = getAuthToken();
+                let payload = {
+                    action: "upload",
+                    token: token,
+                    base64: e.target.result,
+                    mimeType: file.type,
+                    name: file.name
+                };
+                try {
+                    let res = await fetch(APPS_SCRIPT_URL, {
+                        method: "POST",
+                        headers: { "Content-Type": "text/plain;charset=utf-8" },
+                        body: JSON.stringify(payload)
+                    });
+                    let result = await res.json();
+                    if (result.status === "error" && String(result.message || "").toLowerCase().includes("unauthorized")) {
+                        clearAuthSessionAndRedirect();
+                        return;
+                    }
+                    if (result.status === "success") {
+                        resolve({ name: file.name, data: result.url });
+                    } else {
+                        resolve({ name: file.name, data: e.target.result });
+                    }
+                } catch (err) {
+                    resolve({ name: file.name, data: e.target.result });
+                }
+            };
+            reader.readAsDataURL(file);
+        });
+    }
+
+    async function registerCase() {
+        let name = document.getElementById('reg-name').value.trim();
+        let matric = document.getElementById('reg-matric').value.trim();
+        let cat = document.getElementById('reg-cat').value;
+        let comments = document.getElementById('reg-comments').value.trim();
+
+        if (!name || !matric) {
+            alert("Please fill in Nama Pelajar and Nombor Matriks.");
+            return;
+        }
+
+        const token = getAuthToken();
+        if (!token) {
+            clearAuthSessionAndRedirect();
+            return;
+        }
+
+        let submitBtn = document.getElementById('submit-btn');
+        submitBtn.textContent = 'Registering...';
+        submitBtn.disabled = true;
+
+        let stages = {};
+        let filesObj = {};
+
+        if (cat === 'VIVA') {
+            stages.tMesyuarat = document.getElementById('tMesyuarat')?.value || '';
+            stages.tLuar = document.getElementById('tLuar')?.value || '';
+            stages.tDalam = document.getElementById('tDalam')?.value || '';
+            stages.tHantaranLuar = document.getElementById('tHantaranLuar')?.value || '';
+            stages.tHantaranDalam = document.getElementById('tHantaranDalam')?.value || '';
+            stages.tJangka = document.getElementById('tJangka')?.value || '';
+            stages.tViva = document.getElementById('tViva')?.value || '';
+            stages.tHonorium = document.getElementById('tHonorium')?.value || '';
+
+            let vivaFileInputs = [
+                { id: 'f-VIVA-doc', key: 'VIVA-doc' },
+                { id: 'f-surat-jemputan', key: 'surat-jemputan' },
+                { id: 'f-surat-keputusan', key: 'surat-keputusan' },
+                { id: 'f-penilai-dalam', key: 'penilai-dalam' },
+                { id: 'f-penilai-luar', key: 'penilai-luar' },
+                { id: 'f-pencatat', key: 'pencatat' }
+            ];
+
+            for (let inputItem of vivaFileInputs) {
+                let fileInput = document.getElementById(inputItem.id);
+                if (fileInput && fileInput.files.length > 0) {
+                    filesObj[inputItem.key] = await Promise.all(Array.from(fileInput.files).map(f => uploadFile(f)));
+                }
+            }
+        } else if (cat === 'DRP') {
+            stages.tDrp = document.getElementById('tDrp')?.value || '';
+
+            let fileInput = document.getElementById('f-drp-doc');
+            if (fileInput && fileInput.files.length > 0) {
+                filesObj['drp-doc'] = await Promise.all(Array.from(fileInput.files).map(f => uploadFile(f)));
+            }
+        } else if (cat === 'PENANGGUHAN/TARIK DIRI/BERHENTI') {
+            stages.subCat = document.getElementById('reg-subcat')?.value || 'PENANGGUHAN';
+            stages.date = document.getElementById('date')?.value || '';
+            stages.approvalDate = document.getElementById('approvalDate')?.value || '';
+            stages.meetingName = document.getElementById('meetingName')?.value || '';
+
+            let fileInput = document.getElementById('f-borang-doc');
+            if (fileInput && fileInput.files.length > 0) {
+                filesObj['borang-doc'] = await Promise.all(Array.from(fileInput.files).map(f => uploadFile(f)));
+            }
+        } else {
+            stages.namaCase = document.getElementById('namaCase')?.value || '';
+            stages.date = document.getElementById('date')?.value || '';
+            stages.approvalDate = document.getElementById('approvalDate')?.value || '';
+            stages.namaMesyuarat = document.getElementById('meetingName')?.value || '';
+
+            let fileInput = document.getElementById('f-borang-doc');
+            if (fileInput && fileInput.files.length > 0) {
+                filesObj['borang-doc'] = await Promise.all(Array.from(fileInput.files).map(f => uploadFile(f)));
+            }
+        }
+
+        let isComplete = true;
+        
+        if (cat === 'VIVA') {
+            let requiredDates = [
+                stages.tMesyuarat, stages.tLuar, stages.tDalam, 
+                stages.tHantaranLuar, stages.tHantaranDalam, 
+                stages.tJangka, stages.tViva, stages.tHonorium
+            ];
+            let requiredFiles = [
+                filesObj['VIVA-doc'], filesObj['surat-jemputan'], 
+                filesObj['surat-keputusan'], filesObj['penilai-dalam'], 
+                filesObj['penilai-luar'], filesObj['pencatat']
+            ];
+            
+            if (requiredDates.some(d => !d) || requiredFiles.some(f => !f || f.length === 0)) {
+                isComplete = false;
+            }
+        } else if (cat === 'DRP') {
+            let requiredDates = [stages.tDrp];
+            let requiredFiles = [filesObj['drp-doc']];
+
+            if (requiredDates.some(d => !d) || requiredFiles.some(f => !f || f.length === 0)) {
+                isComplete = false;
+            }
+        } else {
+            let requiredDates = [stages.date, stages.approvalDate];
+            let requiredMeeting = stages.meetingName || stages.namaMesyuarat;
+            let requiredFiles = [filesObj['borang-doc']];
+
+            if (requiredDates.some(d => !d) || !requiredMeeting || requiredFiles.some(f => !f || f.length === 0)) {
+                isComplete = false;
+            }
+        }
+
+        let caseStatus = isComplete ? 'Ready' : 'Incomplete';
+
+        let newCase = {
+            timestamp: new Date().toISOString(),
+            matric: matric,
+            name: name,
+            cat: cat,
+            status: caseStatus,
+            comments: comments,
+            stages: stages,
+            files: filesObj
+        };
+
+        db.unshift(newCase);
+        localStorage.setItem('mitrans_db', JSON.stringify(db));
+
+        try {
+            let res = await fetch(APPS_SCRIPT_URL, {
+                method: "POST",
+                headers: { "Content-Type": "text/plain;charset=utf-8" },
+                body: JSON.stringify({ action: "saveDB", token: token, db: db })
+            });
+            let result = await res.json();
+            if (result.status === "error" && String(result.message || "").toLowerCase().includes("unauthorized")) {
+                clearAuthSessionAndRedirect();
+                return;
+            }
+        } catch (err) {
+            console.warn("Cloud save skipped, saved locally.", err);
+        }
+
+        alert('Case registered successfully!');
+        window.location.href = 'cases.html';
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+        loadLocalDatabase();
+        renderKategoriFields();
+    });
+</script>
+</body>
+</html>

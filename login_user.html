@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MITRANS Graduate Office (MiGO) - System Login</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Guest Guard Script -->
+    <script src="auth-guard.js"></script>
+    <script>
+        enforceGuestGuard();
+    </script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: {
+                            800: '#0B2545',
+                            900: '#07182E',
+                        },
+                        migoBg: '#F0F6FB',
+                        migoAgendaBg: '#EBF3FA',
+                        migoBlue: '#0084FF',
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F0F6FB;
+            color: #1E293B;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F1F5F9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #CBD5E1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94A3B8;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between antialiased bg-[#F0F6FB]">
+
+    <!-- Main Content Area: Centered Login Card -->
+    <main class="flex-1 flex items-center justify-center p-4 my-auto">
+        <!-- Compact Card: max-w-sm with refined padding -->
+        <div class="bg-white rounded-3xl p-6 sm:p-7 shadow-lg border border-slate-100 max-w-sm w-full space-y-5">
+            
+            <!-- Logo & Title Section -->
+            <div class="text-center space-y-3">
+                <div class="flex justify-center items-center py-1">
+                    <img id="login-company-logo" 
+                         src="mitranslogo.png" 
+                         alt="Company Logo" 
+                         onerror="this.onerror=null; this.src='https://placehold.co/300x100/0B2545/FFFFFF?text=YOUR+COMPANY+LOGO';" 
+                         class="max-h-24 sm:max-h-28 w-auto object-contain transition-transform duration-200 hover:scale-105" />
+                </div>
+                <div>
+                    <h2 class="text-lg font-bold text-slate-900 tracking-tight">MITRANS Graduate Office (MiGO)</h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Sign in to your account</p>
+                </div>
+            </div>
+
+            <!-- Login Form -->
+            <form id="login-form" onsubmit="handleLoginSubmit(event)" class="space-y-3.5">
+                
+                <!-- Email / Staff ID Input -->
+                <div>
+                    <label for="login-email" class="block text-xs font-bold text-slate-700 mb-1">
+                        Staff ID / Email Address <span class="text-rose-500">*</span>
+                    </label>
+                    <div class="relative">
+                        <i class="fa-regular fa-envelope absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                        <input type="text" 
+                               id="login-email" 
+                               required 
+                               placeholder="e.g., staff@mitrans.edu.my" 
+                               class="w-full pl-9 pr-3 py-2 bg-white border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
+                    </div>
+                </div>
+
+                <!-- Password Input -->
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <label for="login-password" class="block text-xs font-bold text-slate-700">
+                            Password <span class="text-rose-500">*</span>
+                        </label>
+                        <a href="javascript:void(0)" onclick="showToast('Please contact system admin to reset password', 'warning')" class="text-[11px] font-semibold text-[#0084FF] hover:underline">
+                            Forgot?
+                        </a>
+                    </div>
+                    <div class="relative">
+                        <i class="fa-solid fa-lock absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                        <input type="password" 
+                               id="login-password" 
+                               required 
+                               placeholder="••••••••" 
+                               class="w-full pl-9 pr-9 py-2 bg-white border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
+                        <button type="button" 
+                                onclick="togglePasswordVisibility()" 
+                                class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 focus:outline-none">
+                            <i id="password-toggle-icon" class="fa-regular fa-eye text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Remember Me Checkbox -->
+                <div class="flex items-center justify-between pt-0.5">
+                    <label class="flex items-center gap-2 cursor-pointer select-none">
+                        <input type="checkbox" id="remember-me" class="h-3.5 w-3.5 text-blue-600 border-slate-300 rounded focus:ring-blue-500 cursor-pointer">
+                        <span class="text-xs text-slate-600 font-medium">Remember me on this device</span>
+                    </label>
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" 
+                        id="login-btn"
+                        class="w-full py-2.5 mt-1 bg-[#0084FF] hover:bg-blue-600 text-white font-bold text-xs rounded-full shadow-sm hover:shadow transition-all flex items-center justify-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-right-to-bracket text-xs"></i>
+                    <span>Sign In</span>
+                </button>
+
+            </form>
+
+            <!-- Bottom Security Note -->
+            <div class="pt-1.5 border-t border-slate-100 text-center">
+                <p class="text-[11px] text-slate-400 flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-shield-halved text-emerald-500"></i>
+                    <span>Authorized Personnel Access Only</span>
+                </p>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Toast Notification Banner -->
+    <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl flex items-center gap-3 transform translate-y-20 opacity-0 transition-all duration-300 z-50 pointer-events-none">
+        <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400 text-lg"></i>
+        <span id="toast-message" class="text-sm font-medium">Notification message</span>
+    </div>
+
+    <!-- Footer -->
+    <footer class="max-w-6xl mx-auto w-full text-center py-6 text-xs text-slate-400 border-t border-slate-200/80 mt-8 space-y-1">
+        <p class="font-medium text-slate-500">© 2026 MITRANS Graduate Office (MiGO) - All rights reserved.</p>
+    </footer>
+
+    <!-- Interactive Logic Script -->
+    <script>
+        // Toggle Password Visibility Function
+        function togglePasswordVisibility() {
+            const passwordInput = document.getElementById('login-password');
+            const icon = document.getElementById('password-toggle-icon');
+
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                icon.className = 'fa-regular fa-eye-slash text-xs';
+            } else {
+                passwordInput.type = 'password';
+                icon.className = 'fa-regular fa-eye text-xs';
+            }
+        }
+
+        // Handle Login Submission
+        async function handleLoginSubmit(event) {
+            event.preventDefault();
+            
+            const identifier = document.getElementById('login-email').value.trim();
+            const password = document.getElementById('login-password').value;
+
+            const loginBtn = document.getElementById('login-btn');
+            loginBtn.disabled = true;
+            loginBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin text-xs"></i> <span>Signing in...</span>`;
+
+            showToast("Authenticating credentials...", "success");
+
+            const payload = {
+                action: "loginUser",
+                identifier: identifier,
+                password: password
+            };
+
+            try {
+                // Ensure APPS_SCRIPT_URL is available globally (from auth-guard.js)
+                const targetUrl = typeof APPS_SCRIPT_URL !== 'undefined' ? APPS_SCRIPT_URL : "https://script.google.com/macros/s/AKfycbwcRsAeeco8O7hYGJMDL7Mei-5bz1KA2aOaIhH05DrblvQhNDYnxqTrb7P_dS8iFK7H/exec";
+
+                const response = await fetch(targetUrl, {
+                    method: "POST",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify(payload)
+                });
+
+                const rawText = await response.text();
+                console.log("Server Response:", rawText);
+
+                let result;
+                try {
+                    result = JSON.parse(rawText);
+                } catch (jsonErr) {
+                    throw new Error("Invalid response from server. Check deployment permissions.");
+                }
+
+                if (result.status === "success") {
+                    if (!result.token) {
+                        throw new Error("Login succeeded, but no session token was returned by the server.");
+                    }
+
+                    // SAVE USER SESSION & TOKEN TO LOCALSTORAGE
+                    const sessionData = {
+                        name: result.name || identifier,
+                        staffId: result.staffId || identifier,
+                        email: result.email || identifier,
+                        isAdmin: result.isAdmin || false
+                    };
+                    localStorage.setItem('migo_token', result.token);
+                    localStorage.setItem('migo_logged_in_user', JSON.stringify(sessionData));
+                    localStorage.setItem('migo_last_activity', Date.now());
+
+                    showToast(`Welcome back, ${result.name || identifier}!`, "success");
+                    setTimeout(() => {
+                        window.location.href = 'index.html';
+                    }, 1500);
+                } else {
+                    showToast(result.message || "Invalid credentials. Please try again.", "warning");
+                    loginBtn.disabled = false;
+                    loginBtn.innerHTML = `<i class="fa-solid fa-right-to-bracket text-xs"></i> <span>Sign In</span>`;
+                }
+            } catch (err) {
+                console.error("Login Exception:", err);
+                showToast(err.message || "Server connection error. Please try again.", "warning");
+                loginBtn.disabled = false;
+                loginBtn.innerHTML = `<i class="fa-solid fa-right-to-bracket text-xs"></i> <span>Sign In</span>`;
+            }
+        }
+
+        // Toast Helper
+        function showToast(message, type = "success") {
+            const toast = document.getElementById('toast');
+            const msgEl = document.getElementById('toast-message');
+            const iconEl = document.getElementById('toast-icon');
+
+            msgEl.textContent = message;
+
+            if (type === 'warning') {
+                iconEl.className = "fa-solid fa-triangle-exclamation text-amber-400 text-lg";
+            } else {
+                iconEl.className = "fa-solid fa-circle-check text-emerald-400 text-lg";
+            }
+
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
